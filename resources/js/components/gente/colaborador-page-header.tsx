@@ -15,6 +15,9 @@ type ColaboradorPageHeaderProps = {
     inactivos?: number;
     viewMode?: 'lista' | 'fotografias';
     onViewModeChange?: (mode: 'lista' | 'fotografias') => void;
+    borradoresCount?: number;
+    borradoresActive?: boolean;
+    onToggleBorradores?: () => void;
 };
 
 const outlineActionButton =
@@ -33,6 +36,9 @@ export function ColaboradorPageHeader({
     inactivos,
     viewMode,
     onViewModeChange,
+    borradoresCount = 0,
+    borradoresActive = false,
+    onToggleBorradores,
 }: ColaboradorPageHeaderProps) {
     return (
         <Card className="overflow-hidden border-slate-200/80 bg-white p-0 shadow-none dark:border-slate-800 dark:bg-slate-950">
@@ -101,7 +107,19 @@ export function ColaboradorPageHeader({
                         </div>
 
                         {viewMode && onViewModeChange && (
-                            <div className="flex shrink-0 items-center rounded-md border border-slate-200 p-1 dark:border-slate-800">
+                            <div className="flex shrink-0 items-center gap-2">
+                                {borradoresCount > 0 && onToggleBorradores && (
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        className={`${outlineActionButton} ${borradoresActive ? 'bg-transparent' : ''}`}
+                                        onClick={onToggleBorradores}
+                                    >
+                                        Borradores ({borradoresCount})
+                                    </Button>
+                                )}
+                                <div className="flex items-center rounded-md border border-slate-200 p-1 dark:border-slate-800">
                                 <Button
                                     type="button"
                                     variant={viewMode === 'lista' ? 'default' : 'ghost'}
@@ -122,6 +140,7 @@ export function ColaboradorPageHeader({
                                     <Grid2X2 className="size-4" />
                                     Fotos
                                 </Button>
+                                </div>
                             </div>
                         )}
                     </div>

@@ -181,6 +181,9 @@ export default function ColaboradoresIndex({
                     canManage={canManageColaboradores}
                     viewMode={viewMode}
                     onViewModeChange={setViewMode}
+                    borradoresCount={borradoresCount}
+                    borradoresActive={filters.registro === 'borrador'}
+                    onToggleBorradores={toggleBorradores}
                 />
 
                 <Card className="border-slate-200/80 p-4 shadow-none dark:border-slate-800">
@@ -202,11 +205,6 @@ export default function ColaboradoresIndex({
                             vencimientoOptions={catalogos.vencimientoContratoOpciones}
                             onChange={applyFilters}
                         />
-                        {borradoresCount > 0 && (
-                            <Button type="button" variant={filters.registro === 'borrador' ? 'default' : 'outline'} size="sm" onClick={toggleBorradores}>
-                                Borradores ({borradoresCount})
-                            </Button>
-                        )}
                     </div>
                 </Card>
 
