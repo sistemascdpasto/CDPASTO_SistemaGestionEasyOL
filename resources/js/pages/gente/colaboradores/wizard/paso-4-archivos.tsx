@@ -1,5 +1,6 @@
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { PillToggle, SeccionCard } from '@/pages/seguridad/colaboradores/colaborador-form-fields';
@@ -116,6 +117,7 @@ export function Paso4Archivos({ colaborador, catalogos, onBack }: Paso4Props) {
         documento_sena_carta_presentacion: [],
         documento_plan_padrino: [],
         licencia_conduccion_categorias: [],
+        licencia_fecha_vencimiento: (colaborador.licencia_fecha_vencimiento as string) ?? '',
         es_padrino: (colaborador.es_padrino as Paso4FormData['es_padrino']) ?? '',
         tipo_padrino: (colaborador.tipo_padrino as Paso4FormData['tipo_padrino']) ?? '',
     });
@@ -148,6 +150,17 @@ export function Paso4Archivos({ colaborador, catalogos, onBack }: Paso4Props) {
             )}
 
             <SeccionCard icon={FolderOpen} titulo="Requerimientos de tránsito — licencia de conducción" tono="verde">
+                <div className="mb-4 grid max-w-sm gap-2">
+                    <Label htmlFor="licencia_fecha_vencimiento">Fecha de vencimiento de la licencia</Label>
+                    <Input
+                        id="licencia_fecha_vencimiento"
+                        type="date"
+                        value={data.licencia_fecha_vencimiento}
+                        onChange={(event) => setData('licencia_fecha_vencimiento', event.target.value)}
+                        disabled={processing}
+                    />
+                    <InputError message={errors.licencia_fecha_vencimiento} />
+                </div>
                 <LicenciaConduccionCategorias
                     seleccionadas={data.licencia_conduccion_categorias}
                     onToggle={toggleLicenciaCategoria}

@@ -14,16 +14,13 @@ type ColaboradorFiltersProps = {
     estado: string;
     area: string;
     cargo: string;
-    centro: string;
-    eps: string;
+    licenciaVencida: string;
     fechaIngresoDesde: string;
     fechaIngresoHasta: string;
     vencimientoContrato: string;
     estadoOptions: FilterOption[];
     areas: string[];
     cargos: string[];
-    centros: string[];
-    epsOptions: string[];
     vencimientoOptions: FilterOption[];
     onChange: (overrides: Record<string, string>) => void;
 };
@@ -39,21 +36,18 @@ export function ColaboradorFilters({
     estado,
     area,
     cargo,
-    centro,
-    eps,
+    licenciaVencida,
     fechaIngresoDesde,
     fechaIngresoHasta,
     vencimientoContrato,
     estadoOptions,
     areas,
     cargos,
-    centros,
-    epsOptions,
     vencimientoOptions,
     onChange,
 }: ColaboradorFiltersProps) {
     return (
-        <div className="flex flex-wrap items-end gap-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
             <form onSubmit={onSubmit} className="flex max-w-sm items-center gap-2">
                 <Input value={search} onChange={(event) => onSearchChange(event.target.value)} placeholder="Identificación, nombres o apellidos..." />
                 <Button type="submit" size="icon" className={paletteActionButton} aria-label="Buscar">
@@ -85,19 +79,13 @@ export function ColaboradorFilters({
                 </SelectContent>
             </Select>
 
-            <Select value={centro || TODOS} onValueChange={(value) => onChange({ centro: value === TODOS ? '' : value })}>
-                <SelectTrigger className="w-36"><SelectValue placeholder="Centro" /></SelectTrigger>
+            <Select value={licenciaVencida || TODOS} onValueChange={(value) => onChange({ licencia_vencida: value === TODOS ? '' : value })}>
+                <SelectTrigger className="w-full"><SelectValue placeholder="Licencia vencida" /></SelectTrigger>
                 <SelectContent>
-                    <SelectItem value={TODOS}>Centro: todos</SelectItem>
-                    {centros.map((option) => <SelectItem key={option} value={option}>{option}</SelectItem>)}
-                </SelectContent>
-            </Select>
-
-            <Select value={eps || TODOS} onValueChange={(value) => onChange({ eps: value === TODOS ? '' : value })}>
-                <SelectTrigger className="w-40"><SelectValue placeholder="EPS" /></SelectTrigger>
-                <SelectContent>
-                    <SelectItem value={TODOS}>EPS: todas</SelectItem>
-                    {epsOptions.map((option) => <SelectItem key={option} value={option}>{option}</SelectItem>)}
+                    <SelectItem value={TODOS}>Licencia: todas</SelectItem>
+                    <SelectItem value="vencida">Licencia vencida</SelectItem>
+                    <SelectItem value="vigente">Licencia vigente</SelectItem>
+                    <SelectItem value="sin_fecha">Sin fecha registrada</SelectItem>
                 </SelectContent>
             </Select>
 

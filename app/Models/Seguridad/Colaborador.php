@@ -59,6 +59,7 @@ class Colaborador extends Model
 
         // QR SKAP
         'codigo_qr_skap',
+        'licencia_fecha_vencimiento',
 
         // Documentos (legacy: columna de un solo archivo; los tipos de
         // documento nuevos no tienen columna propia, viven solo en
@@ -138,6 +139,7 @@ class Colaborador extends Model
             'fecha_ultima_laboral' => 'date:Y-m-d',
             'anios_experiencia' => 'integer',
             'wizard_step' => 'integer',
+            'licencia_fecha_vencimiento' => 'date:Y-m-d',
             'sena_numero_grupo' => 'integer',
             'fecha_ingreso_empresa' => 'date:Y-m-d',
             'fecha_retiro_empresa' => 'date:Y-m-d',

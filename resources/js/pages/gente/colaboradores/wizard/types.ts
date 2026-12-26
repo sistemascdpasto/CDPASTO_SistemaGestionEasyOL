@@ -117,6 +117,7 @@ export type Paso3FormData = {
 
 export type Paso4FormData = {
     licencia_conduccion_categorias: string[];
+    licencia_fecha_vencimiento: string;
     es_padrino: 'no_aplica' | 'aplica' | '';
     tipo_padrino: 'padrino' | 'plan_padrino_personal_nuevo' | '';
     documento_sena_carta_presentacion: File[];

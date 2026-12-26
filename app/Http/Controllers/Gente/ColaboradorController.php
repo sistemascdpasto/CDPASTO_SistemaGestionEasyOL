@@ -46,8 +46,7 @@ class ColaboradorController extends Controller
         $estado = $request->string('estado')->trim()->toString();
         $area = $request->string('area')->trim()->toString();
         $cargo = $request->string('cargo')->trim()->toString();
-        $centro = $request->string('centro')->trim()->toString();
-        $eps = $request->string('eps')->trim()->toString();
+        $licenciaVencida = $request->string('licencia_vencida')->trim()->toString();
         $fechaIngresoDesde = $request->string('fecha_ingreso_desde')->trim()->toString();
         $fechaIngresoHasta = $request->string('fecha_ingreso_hasta')->trim()->toString();
         $vencimientoContrato = $request->string('vencimiento_contrato')->trim()->toString();
@@ -63,6 +62,7 @@ class ColaboradorController extends Controller
                 'id', 'cedula', 'nombres', 'apellidos', 'area', 'cargo', 'centro',
                 'celular_1', 'codigo_qr_skap', 'correo', 'direccion', 'centro_trabajo',
                 'eps', 'eps_otro', 'arl', 'arl_otro', 'fecha_ingreso_empresa', 'tipo_padrino',
+                'licencia_fecha_vencimiento',
                 'imagen', 'is_active', 'estado_registro', 'wizard_step',
             ])
             ->when($search !== '', function ($query) use ($search) {
@@ -81,8 +81,9 @@ class ColaboradorController extends Controller
             ->when($estado === 'inactivo', fn ($query) => $query->where('is_active', false))
             ->when($area !== '', fn ($query) => $query->where('area', $area))
             ->when($cargo !== '', fn ($query) => $query->where('cargo', $cargo))
-            ->when($centro !== '', fn ($query) => $query->where('centro', $centro))
-            ->when($eps !== '', fn ($query) => $query->where('eps', $eps))
+            ->when($licenciaVencida === 'vencida', fn ($query) => $query->whereNotNull('licencia_fecha_vencimiento')->whereDate('licencia_fecha_vencimiento', '<', now()))
+            ->when($licenciaVencida === 'vigente', fn ($query) => $query->whereNotNull('licencia_fecha_vencimiento')->whereDate('licencia_fecha_vencimiento', '>=', now()))
+            ->when($licenciaVencida === 'sin_fecha', fn ($query) => $query->whereNull('licencia_fecha_vencimiento'))
             ->when($fechaIngresoDesde !== '', fn ($query) => $query->whereDate('fecha_ingreso_empresa', '>=', $fechaIngresoDesde))
             ->when($fechaIngresoHasta !== '', fn ($query) => $query->whereDate('fecha_ingreso_empresa', '<=', $fechaIngresoHasta))
             ->when($vencimientoContrato === 'vencidos', fn ($query) => $query->whereNotNull('contrato_fecha_hasta')->where('contrato_fecha_hasta', '<', now()))
@@ -123,8 +124,7 @@ class ColaboradorController extends Controller
                 'estado' => $estado,
                 'area' => $area,
                 'cargo' => $cargo,
-                'centro' => $centro,
-                'eps' => $eps,
+                'licencia_vencida' => $licenciaVencida,
                 'fecha_ingreso_desde' => $fechaIngresoDesde,
                 'fecha_ingreso_hasta' => $fechaIngresoHasta,
                 'vencimiento_contrato' => $vencimientoContrato,

@@ -30,6 +30,7 @@ class UpdateColaboradorPaso4Request extends FormRequest
         return [
             'licencia_conduccion_categorias' => ['nullable', 'array'],
             'licencia_conduccion_categorias.*' => [Rule::in(config('seguridad.colaboradores.licencia_conduccion_categorias'))],
+            'licencia_fecha_vencimiento' => ['nullable', 'date'],
 
             'es_padrino' => ['nullable', Rule::in(['no_aplica', 'aplica'])],
             'tipo_padrino' => ['nullable', 'required_if:es_padrino,aplica', Rule::in(['padrino', 'plan_padrino_personal_nuevo'])],
