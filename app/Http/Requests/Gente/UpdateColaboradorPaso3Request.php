@@ -3,6 +3,10 @@
 namespace App\Http\Requests\Gente;
 
 use App\Http\Requests\Seguridad\Concerns\ValidatesFutureDates;
+use App\Services\Gente\ColaboradorCatalogosService;
+use App\Models\Gente\OrganizationalArea;
+use App\Models\Gente\OrganizationalCenter;
+use App\Models\Gente\OrganizationalPosition;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -24,25 +28,18 @@ class UpdateColaboradorPaso3Request extends FormRequest
         $colaborador = $this->route('colaborador');
 
         return [
-            'area' => ['nullable', Rule::in(['Administrativa', 'Operativa'])],
-            'cargo' => ['nullable', Rule::in(config('seguridad.colaboradores.cargos'))],
-            // Fecha en la que inicia el cargo seleccionado; requerida solo
-            // cuando el cargo enviado difiere del que el colaborador ya tenía
-            // guardado. Importante: se compara contra `colaborador->cargo`
-            // (el valor guardado), NO contra `cargoActual` (el historial en
-            // `colaborador_cargos`) — la mayoría de colaboradores reales no
-            // tienen ninguna fila de historial (ej. los cargados por Excel),
-            // así que comparar contra `cargoActual` (null) hacía que CUALQUIER
-            // colaborador sin historial pidiera esta fecha aunque el usuario
-            // no hubiera tocado el cargo, bloqueando el paso 3 para casi toda
-            // la base real de datos.
+            'area' => ['nullable', Rule::in(ColaboradorCatalogosService::flatCatalogs()['areas'])],
+            'cargo' => ['nullable', Rule::in(ColaboradorCatalogosService::cargos())],
+            'centro_id' => ['nullable', 'integer', 'exists:organizational_centers,id'],
+            'area_id' => ['nullable', 'integer', 'exists:organizational_areas,id'],
+            'cargo_id' => ['nullable', 'integer', 'exists:organizational_positions,id'],
             'cargo_fecha_inicio' => [
                 'nullable',
                 'date',
                 Rule::requiredIf(fn () => $this->input('cargo') && $this->input('cargo') !== $colaborador?->cargo),
             ],
 
-            'centro' => ['nullable', Rule::in(config('seguridad.colaboradores.centros'))],
+            'centro' => ['nullable', Rule::in(ColaboradorCatalogosService::flatCatalogs()['centros'])],
             'centro_trabajo' => ['nullable', Rule::in(config('seguridad.colaboradores.centros_trabajo'))],
             'fecha_ingreso_empresa' => ['nullable', 'date'],
             'fecha_retiro_empresa' => ['nullable', 'date', $this->futureUnlessUnchanged($colaborador, 'fecha_retiro_empresa')],
@@ -66,6 +63,29 @@ class UpdateColaboradorPaso3Request extends FormRequest
         $validator->after(function (Validator $validator) {
             $colaborador = $this->route('colaborador');
             $cargoFechaInicio = $this->input('cargo_fecha_inicio');
+
+            $centroId = $this->integer('centro_id');
+            $areaId = $this->integer('area_id');
+            $cargoId = $this->integer('cargo_id');
+
+            if ($centroId) {
+                $centro = OrganizationalCenter::whereKey($centroId)->where('activo', true)->first();
+                if (! $centro) {
+                    $validator->errors()->add('centro_id', 'El centro seleccionado no está activo.');
+                }
+            }
+            if ($areaId) {
+                $area = OrganizationalArea::whereKey($areaId)->where('activo', true)->first();
+                if (! $area || ($centroId && $area->centro_id !== $centroId)) {
+                    $validator->errors()->add('area_id', 'El área no pertenece al centro seleccionado.');
+                }
+            }
+            if ($cargoId) {
+                $cargo = OrganizationalPosition::whereKey($cargoId)->where('activo', true)->first();
+                if (! $cargo || ($areaId && $cargo->area_id !== $areaId)) {
+                    $validator->errors()->add('cargo_id', 'El cargo no pertenece al área seleccionada.');
+                }
+            }
 
             if (! $colaborador || ! $this->input('cargo') || ! $cargoFechaInicio) {
                 return;

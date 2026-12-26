@@ -7,10 +7,10 @@ use App\Http\Controllers\Gente\ColaboradorEntrenamientoController;
 use App\Http\Controllers\Gente\ColaboradorImportController;
 use App\Http\Controllers\Gente\CorreccionMarcacionController;
 use App\Http\Controllers\Gente\DpoAcademyController;
-use App\Http\Controllers\Gente\FestivoCustomController;
 use App\Http\Controllers\Gente\GeovictoriaAsistenciaController;
 use App\Http\Controllers\Gente\IncentivosController;
 use App\Http\Controllers\Gente\LlamadoAtencionController;
+use App\Http\Controllers\Gente\OrganizationalStructureController;
 use App\Http\Controllers\Gente\PlanPremiacionController;
 use App\Http\Controllers\Gente\ReferenciaExternaController;
 use App\Http\Controllers\Gente\ResponsableRutaController;
@@ -21,6 +21,21 @@ Route::middleware(['auth', 'active', 'role:Administrador|Gente', 'submodule.acce
     ->prefix('modules/gente')
     ->name('gente.')
     ->group(function () {
+        Route::get('colaboradores/configuracion', [OrganizationalStructureController::class, 'index'])
+            ->name('colaboradores.configuracion');
+        Route::post('colaboradores/configuracion/centros', [OrganizationalStructureController::class, 'storeCenter'])
+            ->name('colaboradores.configuracion.centros.store');
+        Route::patch('colaboradores/configuracion/centros/{centro}', [OrganizationalStructureController::class, 'updateCenter'])
+            ->name('colaboradores.configuracion.centros.update');
+        Route::post('colaboradores/configuracion/areas', [OrganizationalStructureController::class, 'storeArea'])
+            ->name('colaboradores.configuracion.areas.store');
+        Route::patch('colaboradores/configuracion/areas/{area}', [OrganizationalStructureController::class, 'updateArea'])
+            ->name('colaboradores.configuracion.areas.update');
+        Route::post('colaboradores/configuracion/cargos', [OrganizationalStructureController::class, 'storePosition'])
+            ->name('colaboradores.configuracion.cargos.store');
+        Route::patch('colaboradores/configuracion/cargos/{cargo}', [OrganizationalStructureController::class, 'updatePosition'])
+            ->name('colaboradores.configuracion.cargos.update');
+
         Route::get('colaboradores/referencias/departamentos', [ReferenciaExternaController::class, 'departamentos'])
             ->name('colaboradores.referencias.departamentos');
         Route::get('colaboradores/referencias/ciudades', [ReferenciaExternaController::class, 'ciudades'])
@@ -97,9 +112,6 @@ Route::middleware(['auth', 'active', 'role:Administrador|Gente', 'submodule.acce
         Route::post('ausentismo/limpiar', [AusentismoController::class, 'limpiar'])
             ->name('ausentismo.limpiar');
 
-        Route::post('festivos-custom/toggle', [FestivoCustomController::class, 'toggle'])
-            ->name('festivos-custom.toggle');
-
         Route::post('responsable-ruta/inicio', [ResponsableRutaController::class, 'storeInicio'])
             ->name('responsable-ruta.inicio');
         Route::post('responsable-ruta/finalizacion', [ResponsableRutaController::class, 'storeFin'])
@@ -143,9 +155,6 @@ Route::middleware(['auth', 'active', 'role:Administrador|Seguridad|Flota|Gente',
 
         Route::get('responsable-ruta', [ResponsableRutaController::class, 'index'])
             ->name('responsable-ruta.index');
-
-        Route::get('festivos-custom', [FestivoCustomController::class, 'index'])
-            ->name('festivos-custom.index');
 
         Route::get('calificaciones', [ColaboradorCalificacionController::class, 'index'])
             ->name('calificaciones.index');

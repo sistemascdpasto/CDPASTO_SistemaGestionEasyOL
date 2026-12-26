@@ -18,6 +18,9 @@ class Colaborador extends Model
 
     protected $fillable = [
         'user_id',
+        'centro_id',
+        'area_id',
+        'cargo_id',
         'cedula',
         'nombres',
         'apellidos',

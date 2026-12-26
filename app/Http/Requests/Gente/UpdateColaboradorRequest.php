@@ -4,6 +4,11 @@ namespace App\Http\Requests\Gente;
 
 use App\Http\Requests\Gente\Concerns\ValidatesColaboradorDocumentos;
 use App\Http\Requests\Seguridad\Concerns\ValidatesFutureDates;
+use App\Services\Gente\ColaboradorCatalogosService;
+use App\Models\Gente\OrganizationalArea;
+use App\Models\Gente\OrganizationalCenter;
+use App\Models\Gente\OrganizationalPosition;
+use Illuminate\Contracts\Validation\Validator;
 use App\Support\Seguridad\ColaboradorDocumentoCampos;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -83,14 +88,17 @@ class UpdateColaboradorRequest extends FormRequest
             'experiencia_terreno_montanoso' => ['nullable', Rule::in(['si', 'no'])],
 
             // Paso 3 (el historial de cargos lo gestiona CargoHistorialService)
-            'area' => ['nullable', Rule::in(['Administrativa', 'Operativa'])],
-            'cargo' => ['nullable', Rule::in(config('seguridad.colaboradores.cargos'))],
+            'area' => ['nullable', Rule::in(ColaboradorCatalogosService::flatCatalogs()['areas'])],
+            'cargo' => ['nullable', Rule::in(ColaboradorCatalogosService::cargos())],
+            'centro_id' => ['nullable', 'integer', 'exists:organizational_centers,id'],
+            'area_id' => ['nullable', 'integer', 'exists:organizational_areas,id'],
+            'cargo_id' => ['nullable', 'integer', 'exists:organizational_positions,id'],
             'cargo_fecha_inicio' => [
                 'nullable',
                 'date',
                 Rule::requiredIf(fn () => $this->input('cargo') && $this->input('cargo') !== $colaborador?->cargoActual?->cargo),
             ],
-            'centro' => ['nullable', Rule::in(config('seguridad.colaboradores.centros'))],
+            'centro' => ['nullable', Rule::in(ColaboradorCatalogosService::flatCatalogs()['centros'])],
             'centro_trabajo' => ['nullable', Rule::in(config('seguridad.colaboradores.centros_trabajo'))],
             'fecha_ingreso_empresa' => ['nullable', 'date'],
             'fecha_retiro_empresa' => ['nullable', 'date', $this->futureUnlessUnchanged($colaborador, 'fecha_retiro_empresa')],
@@ -115,5 +123,33 @@ class UpdateColaboradorRequest extends FormRequest
 
             ...$this->documentoRules(ColaboradorDocumentoCampos::todas()),
         ];
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator) {
+            $centroId = $this->integer('centro_id');
+            $areaId = $this->integer('area_id');
+            $cargoId = $this->integer('cargo_id');
+
+            if ($centroId) {
+                $centro = OrganizationalCenter::whereKey($centroId)->where('activo', true)->first();
+                if (! $centro) {
+                    $validator->errors()->add('centro_id', 'El centro seleccionado no está activo.');
+                }
+            }
+            if ($areaId) {
+                $area = OrganizationalArea::whereKey($areaId)->where('activo', true)->first();
+                if (! $area || ($centroId && $area->centro_id !== $centroId)) {
+                    $validator->errors()->add('area_id', 'El área no pertenece al centro seleccionado.');
+                }
+            }
+            if ($cargoId) {
+                $cargo = OrganizationalPosition::whereKey($cargoId)->where('activo', true)->first();
+                if (! $cargo || ($areaId && $cargo->area_id !== $areaId)) {
+                    $validator->errors()->add('cargo_id', 'El cargo no pertenece al área seleccionada.');
+                }
+            }
+        });
     }
 }

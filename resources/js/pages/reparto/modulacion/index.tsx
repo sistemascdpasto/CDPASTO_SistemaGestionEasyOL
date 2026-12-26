@@ -445,7 +445,6 @@ export default function ModulacionIndex({
         tripulacion: [],
         viajes: [
             { id: generateId(), lugares: '', barrio: '', cliente: '', peso: '' },
-            { id: generateId(), lugares: '', barrio: '', cliente: '', peso: '' },
         ],
     });
 
@@ -1210,7 +1209,7 @@ export default function ModulacionIndex({
                                                     );
                                                     setDespachadoPorId(found ? String(found.id) : '');
                                                 }}
-                                                onFocus={() => setShowDespachadorDropdown(true)}
+                                                
                                                 onBlur={() => setTimeout(() => setShowDespachadorDropdown(false), 150)}
                                                 placeholder="Busque o escriba el nombre..."
                                                 className="mt-1 bg-background font-medium"
@@ -1222,11 +1221,11 @@ export default function ModulacionIndex({
                                                     {colaboradores
                                                         .filter((c) => {
                                                             const q = despachadoPorNombre.toLowerCase().trim();
-                                                            return !q || 
-                                                                c.nombre_completo.toLowerCase().includes(q) || 
-                                                                (c.cedula && c.cedula.includes(q));
-                                                        })
-                                                        .map((c) => (
+                                                             if (!q) return true;
+                                                             const full = (c.nombre_completo + " " + (c.cedula || "")).toLowerCase();
+                                                             return c.nombre_completo.toLowerCase().includes(q) || (c.cedula && c.cedula.includes(q)) || full.includes(q);
+                                                         })
+                                                         .map((c) => (
                                                             <div
                                                                 key={c.id}
                                                                 onMouseDown={() => {
@@ -1240,66 +1239,9 @@ export default function ModulacionIndex({
                                                                 <div className="text-xs text-muted-foreground">{c.cedula} • {c.cargo}</div>
                                                             </div>
                                                         ))}
-                                                    {colaboradores.filter((c) => {
-                                                        const q = despachadoPorNombre.toLowerCase().trim();
-                                                        return !q || 
-                                                            c.nombre_completo.toLowerCase().includes(q) || 
-                                                            (c.cedula && c.cedula.includes(q));
-                                                    }).length === 0 && (
-                                                        <div className="px-3 py-4 text-center text-sm text-muted-foreground">
-                                                            No se encontraron colaboradores
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            )}
-                                        </div>
-                                        <Input
-                                            id="despachado_por"
-                                            type="text"
-                                            value={despachadoPorNombre}
-                                            onChange={(e) => setDespachadoPorNombre(e.target.value)}
-                                            placeholder="Despachado Por"
-                                            className="mt-1 font-medium"
-                                        />
-                                    </div>
-                                </div>
 
-                                {/* Fila 2: Placa + Documento Transporte */}
-                                <div className="pt-2 border-t border-red-100 dark:border-red-900/30">
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                        <div>
-                                            <Label className="text-xs font-medium text-foreground">
-                                                Placa <span className="text-red-500">*</span>
-                                            </Label>
-                                            {vehiculos.length > 0 && (
-                                                <select
-                                                    value={currentRoute.placa}
-                                                    onChange={(e) => {
-                                                        if (e.target.value) {
-                                                            handleCurrentRouteFieldChange('placa', e.target.value);
-                                                        }
-                                                    }}
-                                                    className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-xs uppercase text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-                                                >
-                                                    <option value="">-- Seleccionar Placa --</option>
-                                                    {vehiculos
-                                                        .filter((v) => {
-                                                            const placaUpper = String(v).toUpperCase();
-                                                            // Permitir la placa que ya tiene la ruta en edición
-                                                            if (currentRoute.placa && String(currentRoute.placa).toUpperCase() === placaUpper) return true;
-                                                            // Excluir placas ya usadas en otras rutas
-                                                            return !rutas.some((r, idx) => {
-                                                                if (editingIndex !== null && idx === editingIndex) return false;
-                                                                return String(r.placa).toUpperCase() === placaUpper;
-                                                            });
-                                                        })
-                                                        .map((v) => (
-                                                        <option key={v} value={String(v)}>
-                                                            {String(v)}
-                                                        </option>
-                                                    ))}
-                                                </select>
-                                            )}
+                                                 </div>
+                                             )}
                                         </div>
                                         <div>
                                             <Label className="text-xs font-medium text-foreground">

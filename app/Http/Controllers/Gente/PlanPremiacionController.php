@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Gente\ChecklistPlanPremiacion;
 use App\Models\Seguridad\Aci;
 use App\Models\Seguridad\Colaborador;
-use App\Services\FestivosColombiaService;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -161,19 +160,22 @@ class PlanPremiacionController extends Controller
             ->whereYear('fecha', $anio)
             ->get();
 
+<<<<<<< HEAD
         $festivosService = new FestivosColombiaService;
 
+=======
+>>>>>>> d2181d5 (Agregamos a la estructura la vista configuracion para crear catalogos dinamicos dentro de centros areas y cragos  para el paso 3)
         /**
-         * Nueva lógica de calificación por día:
+         * Lógica de calificación por día:
          *
          *  1. ¿Tiene entro_1 o entro_2 con valor válido? → 100% (asistió)
          *  2. Si entro está vacío → revisar la fecha:
-         *     a. ¿Es domingo o festivo Colombia/Nariño/Pasto? → 100% (día no laboral)
+         *     a. ¿Es domingo? → 100% (día no laboral)
          *     b. Si es día hábil → revisar columna "permiso":
          *        - Contiene "INCAPACIDAD" → 0% (ausentismo por incapacidad)
          *        - Cualquier otro valor o vacío → 100% (permiso/justificado)
          */
-        $calcularCalificacionDiaAusentismo = function ($row) use ($festivosService, $normStr) {
+        $calcularCalificacionDiaAusentismo = function ($row) use ($normStr) {
             $entro1 = trim((string) ($row->entro_1 ?? ''));
             $entro2 = trim((string) ($row->entro_2 ?? ''));
 
@@ -181,21 +183,17 @@ class PlanPremiacionController extends Controller
             $tieneEntrada1 = ! in_array($entro1, $valoresVacios, true);
             $tieneEntrada2 = ! in_array($entro2, $valoresVacios, true);
 
-            // 1. Si tiene entrada registrada → asistió
             if ($tieneEntrada1 || $tieneEntrada2) {
                 return 100.0;
             }
 
-            // 2. Entrada vacía → verificar si es día no laboral
             $fechaStr = trim((string) ($row->fecha ?? ''));
             if ($fechaStr !== '') {
                 try {
-                    $fecha = Carbon::parse($fechaStr);
-                    if ($festivosService->esDomingoOFestivo($fecha)) {
-                        return 100.0; // domingo o festivo → no se penaliza
+                    if (Carbon::parse($fechaStr)->dayOfWeek === Carbon::SUNDAY) {
+                        return 100.0;
                     }
                 } catch (\Throwable) {
-                    // Si la fecha no se puede parsear continuamos con la lógica de permiso
                 }
             }
 
@@ -828,6 +826,7 @@ class PlanPremiacionController extends Controller
         $ausentismosRaw = DB::table('ausentismos')
             ->whereMonth('fecha', $mes)->whereYear('fecha', $anio)->get();
 
+<<<<<<< HEAD
         $festivosService = new FestivosColombiaService;
         $calcAusentismo = function ($row) use ($festivosService, $normStr): float {
             $vacios = ['', '00:00', '00:00:00', '0', '--:--'];
@@ -845,6 +844,15 @@ class PlanPremiacionController extends Controller
                     }
                 } catch (\Throwable) {
                 }
+=======
+        $calcAusentismo = function ($row) use ($normStr): float {
+            $vacios = ['','00:00','00:00:00','0','--:--'];
+            if (!in_array(trim((string)($row->entro_1??'')), $vacios, true)) return 100.0;
+            if (!in_array(trim((string)($row->entro_2??'')), $vacios, true)) return 100.0;
+            $fechaStr = trim((string)($row->fecha??''));
+            if ($fechaStr !== '') {
+                try { if (Carbon::parse($fechaStr)->dayOfWeek === Carbon::SUNDAY) return 100.0; } catch (\Throwable) {}
+>>>>>>> d2181d5 (Agregamos a la estructura la vista configuracion para crear catalogos dinamicos dentro de centros areas y cragos  para el paso 3)
             }
             $p = $normStr((string) ($row->permiso ?? ''));
             foreach (['INCAPACIDAD', 'REMUNERADA', 'NOREMUNERADA'] as $t) {

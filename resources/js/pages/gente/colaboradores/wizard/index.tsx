@@ -76,7 +76,7 @@ export default function ColaboradorWizard({ colaborador, currentStep, catalogos,
                 {visibleStep === 3 && colaborador && (
                     <Paso3InformacionPuesto colaborador={colaborador} catalogos={catalogos} historialCargos={historialCargos} onBack={() => setVisibleStep(2)} />
                 )}
-                {visibleStep === 4 && colaborador && <Paso4Archivos colaborador={colaborador} onBack={() => setVisibleStep(3)} />}
+                {visibleStep === 4 && colaborador && <Paso4Archivos colaborador={colaborador} catalogos={catalogos} onBack={() => setVisibleStep(3)} />}
             </div>
         </AppLayout>
     );

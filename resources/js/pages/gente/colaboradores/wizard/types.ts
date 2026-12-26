@@ -88,11 +88,14 @@ export type Paso2FormData = {
 };
 
 export type Paso3FormData = {
-    area: 'Administrativa' | 'Operativa' | '';
+    area: string;
     cargo: string;
     cargo_fecha_inicio: string;
 
     centro: string;
+    centro_id: string;
+    area_id: string;
+    cargo_id: string;
     centro_trabajo: string;
     fecha_ingreso_empresa: string;
     fecha_retiro_empresa: string;

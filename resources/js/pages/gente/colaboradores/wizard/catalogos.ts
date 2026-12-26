@@ -1,3 +1,8 @@
+export type LabelValueOption = { value: string; label: string };
+export type OrganizationalCenter = { id: number; nombre: string; activo: boolean };
+export type OrganizationalArea = { id: number; centro_id: number; nombre: string; activo: boolean };
+export type OrganizationalPosition = { id: number; area_id: number; nombre: string; activo: boolean };
+
 export type WizardCatalogos = {
     tiposDocumento: string[];
     epsOpciones: string[];
@@ -8,5 +13,14 @@ export type WizardCatalogos = {
     centrosTrabajo: string[];
     tiposContrato: string[];
     motivosRetiro: string[];
-    licenciaCategorias: string[];
+    licenciaCategorias: LabelValueOption[];
+    areas: string[];
+    estratos: string[];
+    sexoOpciones: LabelValueOption[];
+    estadoFiltroOpciones: LabelValueOption[];
+    vencimientoContratoOpciones: LabelValueOption[];
+    tiposPadrino: LabelValueOption[];
+    centrosOrganizacionales: OrganizationalCenter[];
+    areasOrganizacionales: OrganizationalArea[];
+    cargosOrganizacionales: OrganizationalPosition[];
 };

@@ -10,6 +10,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { FormEventHandler } from 'react';
 import { type WizardCatalogos } from './catalogos';
 import { type ColaboradorRecord, type Paso3FormData } from './types';
+import { useMemo } from 'react';
 
 const hoyISO = new Date().toISOString().slice(0, 10);
 
@@ -47,13 +48,21 @@ export function Paso3InformacionPuesto({ colaborador, catalogos, historialCargos
     // tocar nada, y el paso 3 quedaba bloqueado pidiendo una fecha que no
     // correspondía a ningún cambio real.
     const cargoInicial = (colaborador.cargo as string) ?? '';
+    const centroInicial = (colaborador.centro as string) ?? '';
+    const areaInicial = (colaborador.area as string) ?? '';
+    const centroInicialObj = catalogos.centrosOrganizacionales.find((centro) => centro.nombre === centroInicial && centro.activo);
+    const areaInicialObj = catalogos.areasOrganizacionales.find((area) => area.nombre === areaInicial && area.centro_id === centroInicialObj?.id && area.activo);
+    const cargoInicialObj = catalogos.cargosOrganizacionales.find((cargo) => cargo.nombre === cargoInicial && cargo.area_id === areaInicialObj?.id && cargo.activo);
 
     const { data, setData, post, processing, errors, transform } = useForm<Paso3FormData>({
-        area: (colaborador.area as Paso3FormData['area']) ?? '',
-        cargo: (colaborador.cargo as string) ?? '',
+        area: areaInicialObj ? areaInicialObj.nombre : '',
+        cargo: cargoInicialObj ? cargoInicialObj.nombre : '',
         cargo_fecha_inicio: '',
 
-        centro: (colaborador.centro as string) ?? '',
+        centro: centroInicialObj ? centroInicialObj.nombre : '',
+        centro_id: centroInicialObj ? String(centroInicialObj.id) : '',
+        area_id: areaInicialObj ? String(areaInicialObj.id) : '',
+        cargo_id: cargoInicialObj ? String(cargoInicialObj.id) : '',
         centro_trabajo: (colaborador.centro_trabajo as string) ?? '',
         fecha_ingreso_empresa: (colaborador.fecha_ingreso_empresa as string) ?? '',
         fecha_retiro_empresa: (colaborador.fecha_retiro_empresa as string) ?? '',
@@ -72,6 +81,14 @@ export function Paso3InformacionPuesto({ colaborador, catalogos, historialCargos
     });
 
     const cambioDeCargo = data.cargo !== '' && data.cargo !== cargoInicial;
+    const areasDisponibles = useMemo(
+        () => catalogos.areasOrganizacionales.filter((area) => area.activo && area.centro_id === Number(data.centro_id)),
+        [catalogos.areasOrganizacionales, data.centro_id],
+    );
+    const cargosDisponibles = useMemo(
+        () => catalogos.cargosOrganizacionales.filter((cargo) => cargo.activo && cargo.area_id === Number(data.area_id)),
+        [catalogos.cargosOrganizacionales, data.area_id],
+    );
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
@@ -83,34 +100,91 @@ export function Paso3InformacionPuesto({ colaborador, catalogos, historialCargos
         <form onSubmit={submit} className="grid gap-6">
             <SeccionCard icon={Briefcase} titulo="Cargo y área" tono="verde">
                 <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="grid gap-2">
-                        <Label htmlFor="area">Área</Label>
-                        <Select value={data.area} onValueChange={(value) => setData('area', value as Paso3FormData['area'])} disabled={processing}>
-                            <SelectTrigger id="area">
-                                <SelectValue placeholder="Selecciona el área" />
+                    <div className="grid gap-2 sm:col-span-2">
+                        <Label htmlFor="centro">Centro</Label>
+                        <Select
+                            value={data.centro_id}
+                            onValueChange={(value) => {
+                                const centro = catalogos.centrosOrganizacionales.find((item) => String(item.id) === value);
+                                setData((current) => ({
+                                    ...current,
+                                    centro_id: value,
+                                    centro: centro?.nombre ?? '',
+                                    area_id: '',
+                                    area: '',
+                                    cargo_id: '',
+                                    cargo: '',
+                                    cargo_fecha_inicio: '',
+                                }));
+                            }}
+                            disabled={processing}
+                        >
+                            <SelectTrigger id="centro">
+                                <SelectValue placeholder="Selecciona el centro" />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="Administrativa">Administrativa</SelectItem>
-                                <SelectItem value="Operativa">Operativa</SelectItem>
-                            </SelectContent>
-                        </Select>
-                        <InputError message={errors.area} />
-                    </div>
-                    <div className="grid gap-2">
-                        <Label htmlFor="cargo">Cargo</Label>
-                        <Select value={data.cargo} onValueChange={(value) => setData('cargo', value)} disabled={processing}>
-                            <SelectTrigger id="cargo">
-                                <SelectValue placeholder="Selecciona el cargo" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {catalogos.cargos.map((cargo) => (
-                                    <SelectItem key={cargo} value={cargo}>
-                                        {cargo}
-                                    </SelectItem>
+                                {catalogos.centrosOrganizacionales.filter((centro) => centro.activo).map((centro) => (
+                                    <SelectItem key={centro.id} value={String(centro.id)}>{centro.nombre}</SelectItem>
                                 ))}
                             </SelectContent>
                         </Select>
-                        <InputError message={errors.cargo} />
+                        <InputError message={errors.centro_id ?? errors.centro} />
+                    </div>
+                    <div className="grid gap-2">
+                        <Label htmlFor="area">Área</Label>
+                        <Select
+                            value={data.area_id}
+                            onValueChange={(value) => {
+                                const area = areasDisponibles.find((item) => String(item.id) === value);
+                                setData((current) => ({
+                                    ...current,
+                                    area_id: value,
+                                    area: area?.nombre ?? '',
+                                    cargo_id: '',
+                                    cargo: '',
+                                    cargo_fecha_inicio: '',
+                                }));
+                            }}
+                            disabled={processing || !data.centro_id}
+                        >
+                            <SelectTrigger id="area">
+                                <SelectValue placeholder={!data.centro_id ? 'Primero selecciona un centro' : 'Selecciona el área'} />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {areasDisponibles.map((area) => (
+                                    <SelectItem key={area.id} value={String(area.id)}>{area.nombre}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        {data.centro_id && areasDisponibles.length === 0 && (
+                            <p className="text-xs text-amber-600">No existen áreas configuradas para este centro.</p>
+                        )}
+                        <InputError message={errors.area_id ?? errors.area} />
+                    </div>
+                    <div className="grid gap-2">
+                        <Label htmlFor="cargo">Cargo</Label>
+                        <Select
+                            value={data.cargo_id}
+                            onValueChange={(value) => {
+                                const cargo = cargosDisponibles.find((item) => String(item.id) === value);
+                                setData('cargo_id', value);
+                                setData('cargo', cargo?.nombre ?? '');
+                            }}
+                            disabled={processing || !data.area_id}
+                        >
+                            <SelectTrigger id="cargo">
+                                <SelectValue placeholder={!data.area_id ? 'Primero selecciona un área' : 'Selecciona el cargo'} />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {cargosDisponibles.map((cargo) => (
+                                    <SelectItem key={cargo.id} value={String(cargo.id)}>{cargo.nombre}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        {data.area_id && cargosDisponibles.length === 0 && (
+                            <p className="text-xs text-amber-600">No existen cargos configurados para esta área.</p>
+                        )}
+                        <InputError message={errors.cargo_id ?? errors.cargo} />
                     </div>
                     {cambioDeCargo && (
                         <div className="grid gap-2 sm:col-span-2 border-l-2 border-emerald-300 pl-3 dark:border-emerald-500/30">
@@ -155,22 +229,6 @@ export function Paso3InformacionPuesto({ colaborador, catalogos, historialCargos
 
             <SeccionCard icon={Building2} titulo="Centro y contrato" tono="azul">
                 <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="grid gap-2">
-                        <Label htmlFor="centro">Centro</Label>
-                        <Select value={data.centro} onValueChange={(value) => setData('centro', value)} disabled={processing}>
-                            <SelectTrigger id="centro">
-                                <SelectValue placeholder="Selecciona el centro" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {catalogos.centros.map((centro) => (
-                                    <SelectItem key={centro} value={centro}>
-                                        {centro}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                        <InputError message={errors.centro} />
-                    </div>
                     <div className="grid gap-2">
                         <Label htmlFor="centro_trabajo">Centro de trabajo</Label>
                         <Select value={data.centro_trabajo} onValueChange={(value) => setData('centro_trabajo', value)} disabled={processing}>

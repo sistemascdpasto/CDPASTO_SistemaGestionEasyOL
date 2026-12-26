@@ -223,7 +223,7 @@ export default function IncentivosIndex({
 
     useEffect(() => {
         if (isFirst.current) { isFirst.current = false; return; }
-        router.get(route('gente.incentivos.index'), debouncedForm, { preserveState: true, replace: true });
+        router.get(route('gente.incentivos.index'), debouncedForm as unknown as Record<string, string>, { preserveState: true, replace: true });
     }, [JSON.stringify(debouncedForm)]);
 
     return (

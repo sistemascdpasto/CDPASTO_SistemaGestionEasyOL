@@ -22,13 +22,7 @@ return [
     // Días de historial considerados para el índice de riesgo del colaborador (HU045).
     'dias_indice_riesgo' => 90,
 
-    // Consentimiento de firma electrónica para el autorregistro de condición de
-    // salud del colaborador. Texto de declaración de buena fe según HU030;
-    // fundamento de la autorización de firma electrónica en los artículos 7
-    // (Firma) y 28 (Atributos jurídicos de una firma digital) de la Ley 527 de
-    // 1999. La versión se guarda junto con cada registro para que cambios
-    // futuros al texto no alteren retroactivamente lo que el colaborador
-    // aceptó en su momento (los registros existentes con 'v1' no se alteran).
+   
     'consentimiento_condicion_salud' => [
         'version' => 'v2',
         'texto' => 'Como colaborador, manifiesto mi condición de salud actual bajo declaración de buena fe, para '
@@ -46,6 +40,11 @@ return [
     // del requerimiento original llegaron incompletas/recortadas: así se
     // pueden completar o corregir sin necesidad de una migración.
     'colaboradores' => [
+        // ⚠️ Valores de respaldo (fallback). La lista "verdadera" de cargos
+        // viene de la tabla `geovictoria_asistencias` (columna `cargo`),
+        // consultada vía ColaboradorCatalogosService::cargos().
+        // Este array solo se usa cuando la tabla aún no tiene registros
+        // (ej. entorno nuevo, antes de que corra la ingesta de GeoVictoria).
         'cargos' => [
             'APRENDIZ SENA',
             'AUXILIAR ADMINISTRATIVO',
@@ -147,7 +146,42 @@ return [
         ],
 
         'licencia_conduccion_categorias' => [
-            'A1', 'A2', 'B1', 'B2', 'B3', 'C1', 'C2', 'C3',
+            ['value' => 'A1', 'label' => 'A1 · Motos hasta 125 c.c.'],
+            ['value' => 'A2', 'label' => 'A2 · Motos de más de 125 c.c.'],
+            ['value' => 'B1', 'label' => 'B1 · Automóviles, camperos, camionetas particulares'],
+            ['value' => 'B2', 'label' => 'B2 · Camiones rígidos, busetas y buses particulares'],
+            ['value' => 'B3', 'label' => 'B3 · Vehículos articulados particulares'],
+            ['value' => 'C1', 'label' => 'C1 · Automóviles, camperos, camionetas públicos'],
+            ['value' => 'C2', 'label' => 'C2 · Camiones rígidos, busetas y buses públicos'],
+            ['value' => 'C3', 'label' => 'C3 · Vehículos articulados públicos'],
+        ],
+
+        'areas' => [
+            'Administrativa',
+            'Operativa',
+        ],
+
+        'estratos' => ['1', '2', '3', '4', '5', '6'],
+
+        'sexo_opciones' => [
+            ['value' => 'femenino', 'label' => 'Femenino'],
+            ['value' => 'masculino', 'label' => 'Masculino'],
+        ],
+
+        'estado_filtro_opciones' => [
+            ['value' => 'activo', 'label' => 'Activo'],
+            ['value' => 'inactivo', 'label' => 'Inactivo'],
+        ],
+
+        'vencimiento_contrato_opciones' => [
+            ['value' => 'proximos', 'label' => 'Próximos a vencer'],
+            ['value' => 'vencidos', 'label' => 'Vencidos'],
+            ['value' => 'vigentes', 'label' => 'Vigentes'],
+        ],
+
+        'tipos_padrino' => [
+            ['value' => 'padrino', 'label' => 'Padrino'],
+            ['value' => 'plan_padrino_personal_nuevo', 'label' => 'Plan padrino personal nuevo'],
         ],
     ],
 

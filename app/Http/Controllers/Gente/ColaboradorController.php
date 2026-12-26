@@ -12,7 +12,11 @@ use App\Http\Requests\Gente\UpdateColaboradorPaso4Request;
 use App\Http\Requests\Gente\UpdateColaboradorRequest;
 use App\Models\Seguridad\Colaborador;
 use App\Models\Seguridad\Entrenamiento;
+use App\Models\Gente\OrganizationalArea;
+use App\Models\Gente\OrganizationalCenter;
+use App\Models\Gente\OrganizationalPosition;
 use App\Models\User;
+use App\Services\Gente\ColaboradorCatalogosService;
 use App\Services\Seguridad\CargoHistorialService;
 use App\Services\Seguridad\ColaboradorAutoprovisionService;
 use App\Services\Seguridad\IndiceRiesgoCalculator;
@@ -198,21 +202,32 @@ class ColaboradorController extends Controller
     }
 
     /**
-     * @return array<string, array<int, string>>
+     * @return array<string, array<int, string|array{value:string,label:string}>>
      */
     private function catalogos(): array
     {
+        $flat = ColaboradorCatalogosService::flatCatalogs();
+        $estructura = ColaboradorCatalogosService::estructura();
         return [
             'tiposDocumento' => config('seguridad.colaboradores.tipos_documento'),
             'epsOpciones' => config('seguridad.colaboradores.eps_opciones'),
             'afpOpciones' => config('seguridad.colaboradores.afp_opciones'),
             'arlOpciones' => config('seguridad.colaboradores.arl_opciones'),
-            'cargos' => config('seguridad.colaboradores.cargos'),
-            'centros' => config('seguridad.colaboradores.centros'),
+            'cargos' => $flat['cargos'],
+            'centros' => $flat['centros'],
             'centrosTrabajo' => config('seguridad.colaboradores.centros_trabajo'),
             'tiposContrato' => config('seguridad.colaboradores.tipos_contrato'),
             'motivosRetiro' => config('seguridad.colaboradores.motivos_retiro'),
             'licenciaCategorias' => config('seguridad.colaboradores.licencia_conduccion_categorias'),
+            'areas' => $flat['areas'],
+            'centrosOrganizacionales' => $estructura['centros'],
+            'areasOrganizacionales' => $estructura['areas'],
+            'cargosOrganizacionales' => $estructura['cargos'],
+            'estratos' => config('seguridad.colaboradores.estratos'),
+            'sexoOpciones' => config('seguridad.colaboradores.sexo_opciones'),
+            'estadoFiltroOpciones' => config('seguridad.colaboradores.estado_filtro_opciones'),
+            'vencimientoContratoOpciones' => config('seguridad.colaboradores.vencimiento_contrato_opciones'),
+            'tiposPadrino' => config('seguridad.colaboradores.tipos_padrino'),
         ];
     }
 
@@ -268,6 +283,24 @@ class ColaboradorController extends Controller
     public function updatePaso3(UpdateColaboradorPaso3Request $request, Colaborador $colaborador, CargoHistorialService $cargoHistorial): RedirectResponse
     {
         $data = $request->validated();
+        if (! empty($data['centro_id'])) {
+            $centro = OrganizationalCenter::find($data['centro_id']);
+            if ($centro) {
+                $data['centro'] = $centro->nombre;
+            }
+        }
+        if (! empty($data['area_id'])) {
+            $area = OrganizationalArea::find($data['area_id']);
+            if ($area) {
+                $data['area'] = $area->nombre;
+            }
+        }
+        if (! empty($data['cargo_id'])) {
+            $cargoCatalogo = OrganizationalPosition::find($data['cargo_id']);
+            if ($cargoCatalogo) {
+                $data['cargo'] = $cargoCatalogo->nombre;
+            }
+        }
         $cargo = $data['cargo'] ?? null;
         $cargoFechaInicio = $data['cargo_fecha_inicio'] ?? null;
         unset($data['cargo'], $data['cargo_fecha_inicio']);
@@ -374,6 +407,19 @@ class ColaboradorController extends Controller
     public function update(UpdateColaboradorRequest $request, Colaborador $colaborador, CargoHistorialService $cargoHistorial, ColaboradorAutoprovisionService $autoprovision): RedirectResponse
     {
         $data = $request->validated();
+
+        if (! empty($data['centro_id'])) {
+            $centro = OrganizationalCenter::find($data['centro_id']);
+            if ($centro) $data['centro'] = $centro->nombre;
+        }
+        if (! empty($data['area_id'])) {
+            $area = OrganizationalArea::find($data['area_id']);
+            if ($area) $data['area'] = $area->nombre;
+        }
+        if (! empty($data['cargo_id'])) {
+            $cargoCatalogo = OrganizationalPosition::find($data['cargo_id']);
+            if ($cargoCatalogo) $data['cargo'] = $cargoCatalogo->nombre;
+        }
 
         foreach (ColaboradorDocumentoCampos::todas() as $field) {
             unset($data[$field]);

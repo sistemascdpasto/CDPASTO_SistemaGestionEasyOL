@@ -3,6 +3,10 @@
 namespace App\Services\Seguridad;
 
 use App\Models\Seguridad\Colaborador;
+use App\Services\Gente\ColaboradorCatalogosService;
+use App\Models\Gente\OrganizationalArea;
+use App\Models\Gente\OrganizationalCenter;
+use App\Models\Gente\OrganizationalPosition;
 use App\Services\Seguridad\Concerns\NormalizaCatalogos;
 use App\Support\HojaCalculo;
 use Illuminate\Support\Carbon;
@@ -152,14 +156,28 @@ class ColaboradorImportService
         $telefono = preg_replace('/\D/', '', (string) ($fila[self::COLUMNA_TELEFONO] ?? ''));
         $skap = trim((string) ($fila[self::COLUMNA_SKAP] ?? ''));
         $correo = strtolower(trim((string) ($fila[self::COLUMNA_CORREO] ?? '')));
+        $centroNombre = $this->coincidirExacto((string) ($fila[self::COLUMNA_CENTRO] ?? ''), ColaboradorCatalogosService::flatCatalogs()['centros']);
+        $areaNombre = $this->normalizarArea((string) ($fila[self::COLUMNA_AREA] ?? ''));
+        $cargoNombre = $this->coincidirExacto((string) ($fila[self::COLUMNA_CARGO] ?? ''), ColaboradorCatalogosService::cargos());
+        $centro = $centroNombre ? OrganizationalCenter::where('nombre', $centroNombre)->where('activo', true)->first() : null;
+        $area = $centro && $areaNombre ? OrganizationalArea::where('centro_id', $centro->id)->where('nombre', $areaNombre)->where('activo', true)->first() : null;
+        $cargo = $area && $cargoNombre ? OrganizationalPosition::where('area_id', $area->id)->where('nombre', $cargoNombre)->where('activo', true)->first() : null;
+        if ($cargo) {
+            $cargoNombre = $cargo->nombre;
+        } else {
+            $cargoNombre = null;
+        }
 
         return [
             'cedula' => $cedula,
             'nombres' => $nombres,
             'apellidos' => $apellidos,
-            'area' => $this->normalizarArea((string) ($fila[self::COLUMNA_AREA] ?? '')),
-            'cargo' => $this->coincidirExacto((string) ($fila[self::COLUMNA_CARGO] ?? ''), config('seguridad.colaboradores.cargos')),
-            'centro' => $this->coincidirExacto((string) ($fila[self::COLUMNA_CENTRO] ?? ''), config('seguridad.colaboradores.centros')),
+            'area' => $area?->nombre,
+            'cargo' => $cargoNombre,
+            'centro' => $centro?->nombre,
+            'centro_id' => $centro?->id,
+            'area_id' => $area?->id,
+            'cargo_id' => $cargo?->id,
             'centro_trabajo' => $this->coincidirExacto((string) ($fila[self::COLUMNA_CENTRO_TRABAJO] ?? ''), config('seguridad.colaboradores.centros_trabajo')),
             'celular_1' => $telefono !== '' ? substr($telefono, 0, 10) : null,
             'codigo_qr_skap' => ($skap === '' || strtoupper($skap) === 'N/A') ? null : $skap,

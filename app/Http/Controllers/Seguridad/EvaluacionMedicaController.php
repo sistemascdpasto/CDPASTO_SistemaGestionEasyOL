@@ -10,11 +10,13 @@ use App\Models\Seguridad\EvaluacionMedica;
 use App\Models\Seguridad\EvaluacionRecomendacion;
 use App\Models\Seguridad\ExamenEvaluacion;
 use App\Models\Seguridad\Recomendacion;
+use App\Services\Gente\ColaboradorCatalogosService;
 use App\Services\Seguridad\EvaluacionMedicaService;
 use App\Services\Seguridad\ExamenPdfExtractorService;
 use App\Services\Seguridad\RecomendacionPdfMatcherService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -129,7 +131,7 @@ class EvaluacionMedicaController extends Controller
                 'centro' => $centro,
             ],
             'catalogos' => [
-                'cargos' => config('seguridad.colaboradores.cargos'),
+                'cargos' => ColaboradorCatalogosService::cargos(),
                 'centros' => config('seguridad.colaboradores.centros'),
             ],
         ]);

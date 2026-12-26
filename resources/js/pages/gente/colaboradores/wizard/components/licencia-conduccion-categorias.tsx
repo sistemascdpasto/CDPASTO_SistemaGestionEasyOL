@@ -1,19 +1,9 @@
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { type DocumentInfo } from '@/pages/seguridad/colaboradores/colaborador-form-fields';
+import { type LabelValueOption } from '../catalogos';
 import { errorDeArchivo } from '../utils';
 import { SimpleFileField } from './simple-file-field';
-
-const CATEGORIAS: { value: string; label: string }[] = [
-    { value: 'A1', label: 'A1 · Motos hasta 125 c.c.' },
-    { value: 'A2', label: 'A2 · Motos de más de 125 c.c.' },
-    { value: 'B1', label: 'B1 · Automóviles, camperos, camionetas particulares' },
-    { value: 'B2', label: 'B2 · Camiones rígidos, busetas y buses particulares' },
-    { value: 'B3', label: 'B3 · Vehículos articulados particulares' },
-    { value: 'C1', label: 'C1 · Automóviles, camperos, camionetas públicos' },
-    { value: 'C2', label: 'C2 · Camiones rígidos, busetas y buses públicos' },
-    { value: 'C3', label: 'C3 · Vehículos articulados públicos' },
-];
 
 interface LicenciaConduccionCategoriasProps {
     seleccionadas: string[];
@@ -23,10 +13,11 @@ interface LicenciaConduccionCategoriasProps {
     existingDocumentos?: Record<string, DocumentInfo[]>;
     errors?: Record<string, string | undefined>;
     disabled?: boolean;
+    categorias: LabelValueOption[];
 }
 
 /**
- * Grilla de las 8 categorías de licencia de conducción (4.3): cada categoría
+ * Grilla de las categorías de licencia de conducción (4.3): cada categoría
  * marcada revela su propio campo de archivo independiente.
  */
 export function LicenciaConduccionCategorias({
@@ -37,10 +28,11 @@ export function LicenciaConduccionCategorias({
     existingDocumentos,
     errors = {},
     disabled,
+    categorias,
 }: LicenciaConduccionCategoriasProps) {
     return (
         <div className="grid gap-3">
-            {CATEGORIAS.map((categoria) => {
+            {categorias.map((categoria) => {
                 const activa = seleccionadas.includes(categoria.value);
                 const campo = `documento_licencia_${categoria.value.toLowerCase()}`;
 

@@ -16,7 +16,7 @@ import { ImportarColaboradoresDialog } from '@/pages/gente/colaboradores/importa
 import { type WizardCatalogos } from '@/pages/gente/colaboradores/wizard/catalogos';
 import { type BreadcrumbItem, type SharedData } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { ArrowRight, AlertTriangle, Briefcase, Eye, FileWarning, Pencil, Plus, Search, Trash2, Upload, Users, UserCheck, UserX } from 'lucide-react';
+import { ArrowRight, AlertTriangle, Briefcase, Eye, FileWarning, Pencil, Plus, Search, Settings, Trash2, Upload, Users, UserCheck, UserX } from 'lucide-react';
 import { FormEventHandler, useEffect, useRef, useState } from 'react';
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -25,7 +25,17 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Colaboradores', href: '/modules/gente/colaboradores' },
 ];
 
-const TIPO_PADRINO_LABELS: Record<string, string> = { padrino: 'Padrino', plan_padrino_personal_nuevo: 'Plan padrino personal nuevo' };
+const TODOS = 'todos';
+
+function nombreArl(colaborador: ColaboradorRow): string {
+    if (!colaborador.arl) return '—';
+    return colaborador.arl === 'Otro' ? (colaborador.arl_otro ?? 'Otro') : colaborador.arl;
+}
+
+function labelTipoPadrino(catalogos: WizardCatalogos, tipo: string | null): string {
+    if (!tipo) return '—';
+    return catalogos.tiposPadrino.find((t) => t.value === tipo)?.label ?? tipo;
+}
 
 interface ColaboradorRow {
     id: number;
@@ -92,13 +102,6 @@ type Filters = {
     vencimiento_contrato: string;
 };
 
-const TODOS = 'todos';
-
-function nombreArl(colaborador: ColaboradorRow): string {
-    if (!colaborador.arl) return '—';
-    return colaborador.arl === 'Otro' ? (colaborador.arl_otro ?? 'Otro') : colaborador.arl;
-}
-
 export default function ColaboradoresIndex({
     colaboradores,
     resumen,
@@ -162,6 +165,12 @@ export default function ColaboradoresIndex({
                     <HeadingSmall title="Colaboradores" description="Administra el listado de colaboradores para las pruebas de alcoholemia." />
                     {canManageColaboradores && (
                         <div className="flex flex-wrap gap-2">
+                            <Button asChild variant="outline">
+                                <Link href={route('gente.colaboradores.configuracion')}>
+                                    <Settings className="size-4" />
+                                    Configuración de estructura organizacional
+                                </Link>
+                            </Button>
                             <ImportarColaboradoresDialog
                                 trigger={
                                     <Button type="button" variant="outline">
@@ -349,8 +358,11 @@ export default function ColaboradoresIndex({
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem value={TODOS}>Estado: todos</SelectItem>
-                            <SelectItem value="activo">Activo</SelectItem>
-                            <SelectItem value="inactivo">Inactivo</SelectItem>
+                            {catalogos.estadoFiltroOpciones.map((opt) => (
+                                <SelectItem key={opt.value} value={opt.value}>
+                                    {opt.label}
+                                </SelectItem>
+                            ))}
                         </SelectContent>
                     </Select>
 
@@ -360,8 +372,11 @@ export default function ColaboradoresIndex({
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem value={TODOS}>Área: todas</SelectItem>
-                            <SelectItem value="Administrativa">Administrativa</SelectItem>
-                            <SelectItem value="Operativa">Operativa</SelectItem>
+                            {catalogos.areas.map((area) => (
+                                <SelectItem key={area} value={area}>
+                                    {area}
+                                </SelectItem>
+                            ))}
                         </SelectContent>
                     </Select>
 
@@ -463,9 +478,11 @@ export default function ColaboradoresIndex({
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem value={TODOS}>Vencimiento: todos</SelectItem>
-                            <SelectItem value="proximos">Próximos a vencer</SelectItem>
-                            <SelectItem value="vencidos">Vencidos</SelectItem>
-                            <SelectItem value="vigentes">Vigentes</SelectItem>
+                            {catalogos.vencimientoContratoOpciones.map((opt) => (
+                                <SelectItem key={opt.value} value={opt.value}>
+                                    {opt.label}
+                                </SelectItem>
+                            ))}
                         </SelectContent>
                     </Select>
 
@@ -687,7 +704,7 @@ export default function ColaboradoresIndex({
                                         </div>
                                         <div>
                                             <dt className="text-[11px] uppercase tracking-wide">Tipo padrino</dt>
-                                            <dd className="text-foreground">{colaborador.tipo_padrino ? (TIPO_PADRINO_LABELS[colaborador.tipo_padrino] ?? colaborador.tipo_padrino) : '—'}</dd>
+                                            <dd className="text-foreground">{labelTipoPadrino(catalogos, colaborador.tipo_padrino)}</dd>
                                         </div>
                                         <div>
                                             <dt className="text-[11px] uppercase tracking-wide">ARL</dt>

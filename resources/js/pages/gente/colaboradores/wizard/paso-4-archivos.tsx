@@ -9,6 +9,7 @@ import { FormEventHandler } from 'react';
 import { DocumentoGrupo, type DocumentoGrupoItem } from './components/documento-grupo';
 import { LicenciaConduccionCategorias } from './components/licencia-conduccion-categorias';
 import { SimpleFileField } from './components/simple-file-field';
+import { type WizardCatalogos } from './catalogos';
 import { type ColaboradorRecord, type Paso4FormData } from './types';
 import { errorDeArchivo } from './utils';
 
@@ -97,15 +98,16 @@ const TODOS_LOS_DOCUMENTOS = GRUPOS.flatMap((g) => g.items.map((i) => i.key));
 
 interface Paso4Props {
     colaborador: ColaboradorRecord;
+    catalogos: WizardCatalogos;
     onBack: () => void;
 }
 
-export function Paso4Archivos({ colaborador, onBack }: Paso4Props) {
+export function Paso4Archivos({ colaborador, catalogos, onBack }: Paso4Props) {
     const cargoActual = (colaborador.cargo as string | null) ?? '';
     const esAprendizSena = cargoActual === 'APRENDIZ SENA';
 
     const documentosIniciales = Object.fromEntries(TODOS_LOS_DOCUMENTOS.map((key) => [key, [] as File[]]));
-    const licenciaKeys = ['a1', 'a2', 'b1', 'b2', 'b3', 'c1', 'c2', 'c3'].map((c) => `documento_licencia_${c}`);
+    const licenciaKeys = catalogos.licenciaCategorias.map((c) => `documento_licencia_${c.value.toLowerCase()}`);
     const licenciaIniciales = Object.fromEntries(licenciaKeys.map((key) => [key, [] as File[]]));
 
     const { data, setData, post, processing, errors, transform } = useForm<Paso4FormData>({
@@ -127,7 +129,7 @@ export function Paso4Archivos({ colaborador, onBack }: Paso4Props) {
     };
 
     const archivosLicenciaPorCategoria = Object.fromEntries(
-        ['A1', 'A2', 'B1', 'B2', 'B3', 'C1', 'C2', 'C3'].map((c) => [c, (data[`documento_licencia_${c.toLowerCase()}`] as File[]) ?? []]),
+        catalogos.licenciaCategorias.map((c) => [c.value, (data[`documento_licencia_${c.value.toLowerCase()}`] as File[]) ?? []]),
     );
 
     const submit: FormEventHandler = (e) => {
@@ -154,6 +156,7 @@ export function Paso4Archivos({ colaborador, onBack }: Paso4Props) {
                     existingDocumentos={existingMap}
                     errors={errors}
                     disabled={processing}
+                    categorias={catalogos.licenciaCategorias}
                 />
             </SeccionCard>
 
@@ -188,8 +191,11 @@ export function Paso4Archivos({ colaborador, onBack }: Paso4Props) {
                                         <SelectValue placeholder="Selecciona el tipo" />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="padrino">Padrino</SelectItem>
-                                        <SelectItem value="plan_padrino_personal_nuevo">Plan padrino personal nuevo</SelectItem>
+                                        {catalogos.tiposPadrino.map((opt) => (
+                                            <SelectItem key={opt.value} value={opt.value}>
+                                                {opt.label}
+                                            </SelectItem>
+                                        ))}
                                     </SelectContent>
                                 </Select>
                                 <InputError message={errors.tipo_padrino} />

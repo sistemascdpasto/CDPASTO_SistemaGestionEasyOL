@@ -223,7 +223,7 @@ class CorreccionMarcacionController extends Controller
                 ]);
             }
 
-            $usuarioId = auth()->check() ? auth()->id() : null;
+            $usuarioId = $request->user()?->id;
             $resultado = $service->importarDesdeArchivo($rutaCompleta, $usuarioId);
 
             // Limpiar archivo temporal

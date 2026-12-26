@@ -60,7 +60,7 @@ export function Paso1DatosPersonales({ colaborador, catalogos, usuarios }: Paso1
         eps_otro: (colaborador?.eps_otro as string) ?? '',
         afp: (colaborador?.afp as string) ?? '',
         afp_otro: (colaborador?.afp_otro as string) ?? '',
-        arl: (colaborador?.arl as string) ?? 'ARL SURA',
+        arl: (colaborador?.arl as string) ?? (catalogos.arlOpciones[0] ?? ''),
         arl_otro: (colaborador?.arl_otro as string) ?? '',
 
         sena_especialidad: (colaborador?.sena_especialidad as string) ?? '',
@@ -184,12 +184,9 @@ export function Paso1DatosPersonales({ colaborador, catalogos, usuarios }: Paso1
                     <PillToggle
                         label="Sexo"
                         value={data.sexo}
-                        onChange={(value) => setData('sexo', value)}
+                        onChange={(value: Paso1FormData['sexo']) => setData('sexo', value)}
                         disabled={processing}
-                        options={[
-                            { value: 'femenino', label: 'Femenino' },
-                            { value: 'masculino', label: 'Masculino' },
-                        ]}
+                        options={catalogos.sexoOpciones as { value: Paso1FormData['sexo']; label: string }[]}
                     />
                     <div className="grid gap-2">
                         <Label htmlFor="fecha_nacimiento">Fecha de nacimiento</Label>
@@ -219,7 +216,7 @@ export function Paso1DatosPersonales({ colaborador, catalogos, usuarios }: Paso1
                                 <SelectValue placeholder="Selecciona el estrato" />
                             </SelectTrigger>
                             <SelectContent>
-                                {['1', '2', '3', '4', '5', '6'].map((estrato) => (
+                                {catalogos.estratos.map((estrato) => (
                                     <SelectItem key={estrato} value={estrato}>
                                         {estrato}
                                     </SelectItem>

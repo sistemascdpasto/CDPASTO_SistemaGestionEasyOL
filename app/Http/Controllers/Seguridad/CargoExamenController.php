@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Seguridad;
 use App\Http\Controllers\Controller;
 use App\Models\Seguridad\CargoExamen;
 use App\Models\Seguridad\Examen;
+use App\Services\Gente\ColaboradorCatalogosService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -30,7 +31,7 @@ class CargoExamenController extends Controller
         }
 
         return Inertia::render('seguridad/examenes-medicos/matriz', [
-            'cargos' => config('seguridad.colaboradores.cargos'),
+            'cargos' => ColaboradorCatalogosService::cargos(),
             'examenes' => Examen::where('activo', true)->orderBy('nombre')->get(['id', 'nombre', 'categoria']),
             'filtros' => ['cargo' => $cargo, 'tipo_evaluacion' => $tipoEvaluacion],
             'seleccion' => $seleccion,
