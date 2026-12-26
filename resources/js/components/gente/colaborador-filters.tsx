@@ -43,7 +43,7 @@ export function ColaboradorFilters({
     onChange,
 }: ColaboradorFiltersProps) {
     return (
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <form onSubmit={onSubmit} className="grid gap-1">
                 <Label className="text-xs text-muted-foreground">Buscar</Label>
                 <Input

@@ -187,7 +187,7 @@ export default function ColaboradoresIndex({
                 />
 
                 <Card className="border-slate-200/80 p-4 shadow-none dark:border-slate-800">
-                    <div className="flex flex-wrap items-end gap-2">
+                    <div className="w-full">
                         <ColaboradorFilters
                             search={search}
                             onSearchChange={setSearch}
