@@ -40,11 +40,11 @@ class UpdateColaboradorPaso3Request extends FormRequest
             ],
 
             'centro' => ['nullable', Rule::in(ColaboradorCatalogosService::flatCatalogs()['centros'])],
-            'centro_trabajo' => ['nullable', Rule::in(config('seguridad.colaboradores.centros_trabajo'))],
+            'centro_trabajo' => ['nullable', Rule::in(ColaboradorCatalogosService::catalogItemNames('centro_trabajo'))],
             'fecha_ingreso_empresa' => ['nullable', 'date'],
             'fecha_retiro_empresa' => ['nullable', 'date', $this->futureUnlessUnchanged($colaborador, 'fecha_retiro_empresa')],
             'motivo_retiro' => ['nullable', Rule::in(config('seguridad.colaboradores.motivos_retiro'))],
-            'tipo_contrato' => ['nullable', Rule::in(config('seguridad.colaboradores.tipos_contrato'))],
+            'tipo_contrato' => ['nullable', Rule::in(ColaboradorCatalogosService::catalogItemNames('tipo_contrato'))],
             'contrato_fecha_desde' => ['nullable', 'date'],
             'contrato_fecha_hasta' => ['nullable', 'date', 'after_or_equal:contrato_fecha_desde', $this->futureUnlessUnchanged($colaborador, 'contrato_fecha_hasta')],
 

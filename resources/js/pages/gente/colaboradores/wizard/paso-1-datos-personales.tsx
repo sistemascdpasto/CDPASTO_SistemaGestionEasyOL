@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { calcularEdad, ESTADOS_CIVILES, PillToggle, SeccionCard } from '@/pages/seguridad/colaboradores/colaborador-form-fields';
+import { calcularEdad, PillToggle, SeccionCard } from '@/pages/seguridad/colaboradores/colaborador-form-fields';
 import { ArrowRight, GraduationCap, IdCard, LoaderCircle, MapPin, ShieldCheck, Stethoscope, User, UserCog } from 'lucide-react';
 import { useForm } from '@inertiajs/react';
 import { FormEventHandler, useMemo } from 'react';
@@ -266,9 +266,9 @@ export function Paso1DatosPersonales({ colaborador, catalogos, usuarios }: Paso1
                                 <SelectValue placeholder="Selecciona el estado civil" />
                             </SelectTrigger>
                             <SelectContent>
-                                {ESTADOS_CIVILES.map((estado) => (
-                                    <SelectItem key={estado.value} value={estado.value}>
-                                        {estado.label}
+                                {catalogos.estadosCiviles.map((estado) => (
+                                    <SelectItem key={estado} value={estado}>
+                                        {estado.charAt(0).toUpperCase() + estado.slice(1).replaceAll('_', ' ')}
                                     </SelectItem>
                                 ))}
                             </SelectContent>

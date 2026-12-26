@@ -160,7 +160,6 @@ class PlanPremiacionController extends Controller
             ->whereYear('fecha', $anio)
             ->get();
 
-        $festivosService = new FestivosColombiaService;
         /**
          * Lógica de calificación por día:
          *
@@ -822,8 +821,7 @@ class PlanPremiacionController extends Controller
         $ausentismosRaw = DB::table('ausentismos')
             ->whereMonth('fecha', $mes)->whereYear('fecha', $anio)->get();
 
-        $festivosService = new FestivosColombiaService;
-        $calcAusentismo = function ($row) use ($festivosService, $normStr): float {
+        $calcAusentismo = function ($row) use ($normStr): float {
             $vacios = ['', '00:00', '00:00:00', '0', '--:--'];
             if (! in_array(trim((string) ($row->entro_1 ?? '')), $vacios, true)) {
                 return 100.0;
@@ -834,7 +832,7 @@ class PlanPremiacionController extends Controller
             $fechaStr = trim((string) ($row->fecha ?? ''));
             if ($fechaStr !== '') {
                 try {
-                    if ($festivosService->esDomingoOFestivo(Carbon::parse($fechaStr))) {
+                    if (Carbon::parse($fechaStr)->dayOfWeek === Carbon::SUNDAY) {
                         return 100.0;
                     }
                 } catch (\Throwable) {

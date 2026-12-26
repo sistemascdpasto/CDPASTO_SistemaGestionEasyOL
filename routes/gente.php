@@ -35,6 +35,24 @@ Route::middleware(['auth', 'active', 'role:Administrador|Gente', 'submodule.acce
             ->name('colaboradores.configuracion.cargos.store');
         Route::patch('colaboradores/configuracion/cargos/{cargo}', [OrganizationalStructureController::class, 'updatePosition'])
             ->name('colaboradores.configuracion.cargos.update');
+        Route::delete('colaboradores/configuracion/centros/{centro}', [OrganizationalStructureController::class, 'destroyCenter'])
+            ->name('colaboradores.configuracion.centros.destroy');
+        Route::delete('colaboradores/configuracion/areas/{area}', [OrganizationalStructureController::class, 'destroyArea'])
+            ->name('colaboradores.configuracion.areas.destroy');
+        Route::delete('colaboradores/configuracion/cargos/{cargo}', [OrganizationalStructureController::class, 'destroyPosition'])
+            ->name('colaboradores.configuracion.cargos.destroy');
+        Route::post('colaboradores/configuracion/catalogos', [OrganizationalStructureController::class, 'storeCatalog'])
+            ->name('colaboradores.configuracion.catalogos.store');
+        Route::patch('colaboradores/configuracion/catalogos/{catalogo}', [OrganizationalStructureController::class, 'updateCatalog'])
+            ->name('colaboradores.configuracion.catalogos.update');
+        Route::delete('colaboradores/configuracion/catalogos/{catalogo}', [OrganizationalStructureController::class, 'destroyCatalog'])
+            ->name('colaboradores.configuracion.catalogos.destroy');
+        Route::post('colaboradores/configuracion/perfiles-cargo', [OrganizationalStructureController::class, 'storeProfile'])
+            ->name('colaboradores.configuracion.perfiles.store');
+        Route::patch('colaboradores/configuracion/perfiles-cargo/{perfil}', [OrganizationalStructureController::class, 'updateProfile'])
+            ->name('colaboradores.configuracion.perfiles.update');
+        Route::delete('colaboradores/configuracion/perfiles-cargo/{perfil}', [OrganizationalStructureController::class, 'destroyProfile'])
+            ->name('colaboradores.configuracion.perfiles.destroy');
 
         Route::get('colaboradores/referencias/departamentos', [ReferenciaExternaController::class, 'departamentos'])
             ->name('colaboradores.referencias.departamentos');

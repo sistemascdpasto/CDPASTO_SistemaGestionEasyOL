@@ -20,6 +20,7 @@ export type WizardCatalogos = {
     estadoFiltroOpciones: LabelValueOption[];
     vencimientoContratoOpciones: LabelValueOption[];
     tiposPadrino: LabelValueOption[];
+    estadosCiviles: string[];
     centrosOrganizacionales: OrganizationalCenter[];
     areasOrganizacionales: OrganizationalArea[];
     cargosOrganizacionales: OrganizationalPosition[];

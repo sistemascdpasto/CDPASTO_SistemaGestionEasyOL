@@ -209,14 +209,15 @@ class ColaboradorController extends Controller
         $flat = ColaboradorCatalogosService::flatCatalogs();
         $estructura = ColaboradorCatalogosService::estructura();
         return [
-            'tiposDocumento' => config('seguridad.colaboradores.tipos_documento'),
-            'epsOpciones' => config('seguridad.colaboradores.eps_opciones'),
-            'afpOpciones' => config('seguridad.colaboradores.afp_opciones'),
-            'arlOpciones' => config('seguridad.colaboradores.arl_opciones'),
+            'tiposDocumento' => ColaboradorCatalogosService::catalogItemNames('tipo_documento'),
+            'epsOpciones' => ColaboradorCatalogosService::catalogItemNames('eps'),
+            'afpOpciones' => ColaboradorCatalogosService::catalogItemNames('afp'),
+            'arlOpciones' => ColaboradorCatalogosService::catalogItemNames('arl'),
             'cargos' => $flat['cargos'],
             'centros' => $flat['centros'],
-            'centrosTrabajo' => config('seguridad.colaboradores.centros_trabajo'),
-            'tiposContrato' => config('seguridad.colaboradores.tipos_contrato'),
+            'centrosTrabajo' => ColaboradorCatalogosService::catalogItemNames('centro_trabajo'),
+            'tiposContrato' => ColaboradorCatalogosService::catalogItemNames('tipo_contrato'),
+            'estadosCiviles' => ColaboradorCatalogosService::catalogItemNames('estado_civil'),
             'motivosRetiro' => config('seguridad.colaboradores.motivos_retiro'),
             'licenciaCategorias' => config('seguridad.colaboradores.licencia_conduccion_categorias'),
             'areas' => $flat['areas'],

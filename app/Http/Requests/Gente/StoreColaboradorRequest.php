@@ -4,6 +4,7 @@ namespace App\Http\Requests\Gente;
 
 use App\Http\Requests\Gente\Concerns\ValidatesColaboradorDocumentos;
 use App\Support\Seguridad\ColaboradorDocumentoCampos;
+use App\Services\Gente\ColaboradorCatalogosService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -33,7 +34,7 @@ class StoreColaboradorRequest extends FormRequest
             'apellidos' => ['required', 'string', 'max:100'],
             'imagen' => ['nullable', 'image', 'max:2048'],
 
-            'tipo_documento' => ['nullable', Rule::in([...config('seguridad.colaboradores.tipos_documento'), 'Otro'])],
+            'tipo_documento' => ['nullable', Rule::in([...ColaboradorCatalogosService::catalogItemNames('tipo_documento'), 'Otro'])],
             'tipo_documento_otro_label' => ['nullable', 'required_if:tipo_documento,Otro', 'string', 'max:100'],
 
             'expedido_en' => ['nullable', 'string', 'max:100'],

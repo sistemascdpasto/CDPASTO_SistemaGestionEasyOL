@@ -5,6 +5,7 @@ namespace App\Services\Gente;
 use App\Models\Gente\OrganizationalArea;
 use App\Models\Gente\OrganizationalCenter;
 use App\Models\Gente\OrganizationalPosition;
+use App\Models\Gente\OrganizationalCatalogItem;
 use Illuminate\Support\Facades\Schema;
 
 class ColaboradorCatalogosService
@@ -72,5 +73,32 @@ class ColaboradorCatalogosService
             'areas' => collect($estructura['areas'])->where('activo', true)->pluck('nombre')->unique()->values()->all(),
             'cargos' => collect($estructura['cargos'])->where('activo', true)->pluck('nombre')->unique()->values()->all(),
         ];
+    }
+
+    public static function catalogItemNames(string $categoria): array
+    {
+        if (Schema::hasTable('organizational_catalog_items')) {
+            $nombres = OrganizationalCatalogItem::query()
+                ->where('categoria', $categoria)
+                ->where('activo', true)
+                ->orderBy('nombre')
+                ->pluck('nombre')
+                ->values()
+                ->all();
+            if ($nombres !== []) {
+                return $nombres;
+            }
+        }
+
+        return match ($categoria) {
+            'tipo_documento' => (array) config('seguridad.colaboradores.tipos_documento', []),
+            'eps' => (array) config('seguridad.colaboradores.eps_opciones', []),
+            'afp' => (array) config('seguridad.colaboradores.afp_opciones', []),
+            'arl' => (array) config('seguridad.colaboradores.arl_opciones', []),
+            'tipo_contrato' => (array) config('seguridad.colaboradores.tipos_contrato', []),
+            'centro_trabajo' => (array) config('seguridad.colaboradores.centros_trabajo', []),
+            'estado_civil' => ['soltero', 'union_libre', 'casado', 'divorciado', 'viudo'],
+            default => [],
+        };
     }
 }

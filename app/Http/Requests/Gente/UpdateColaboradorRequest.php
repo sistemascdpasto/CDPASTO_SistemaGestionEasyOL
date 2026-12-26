@@ -45,7 +45,7 @@ class UpdateColaboradorRequest extends FormRequest
             'imagen' => ['nullable', 'image', 'max:2048'],
 
             // Paso 1
-            'tipo_documento' => ['nullable', Rule::in([...config('seguridad.colaboradores.tipos_documento'), 'Otro'])],
+            'tipo_documento' => ['nullable', Rule::in([...ColaboradorCatalogosService::catalogItemNames('tipo_documento'), 'Otro'])],
             'tipo_documento_otro_label' => ['nullable', 'required_if:tipo_documento,Otro', 'string', 'max:100'],
             'expedido_en' => ['nullable', 'string', 'max:100'],
             'sexo' => ['nullable', Rule::in(['femenino', 'masculino'])],
@@ -99,11 +99,11 @@ class UpdateColaboradorRequest extends FormRequest
                 Rule::requiredIf(fn () => $this->input('cargo') && $this->input('cargo') !== $colaborador?->cargoActual?->cargo),
             ],
             'centro' => ['nullable', Rule::in(ColaboradorCatalogosService::flatCatalogs()['centros'])],
-            'centro_trabajo' => ['nullable', Rule::in(config('seguridad.colaboradores.centros_trabajo'))],
+            'centro_trabajo' => ['nullable', Rule::in(ColaboradorCatalogosService::catalogItemNames('centro_trabajo'))],
             'fecha_ingreso_empresa' => ['nullable', 'date'],
             'fecha_retiro_empresa' => ['nullable', 'date', $this->futureUnlessUnchanged($colaborador, 'fecha_retiro_empresa')],
             'motivo_retiro' => ['nullable', Rule::in(config('seguridad.colaboradores.motivos_retiro'))],
-            'tipo_contrato' => ['nullable', Rule::in(config('seguridad.colaboradores.tipos_contrato'))],
+            'tipo_contrato' => ['nullable', Rule::in(ColaboradorCatalogosService::catalogItemNames('tipo_contrato'))],
             'contrato_fecha_desde' => ['nullable', 'date'],
             'contrato_fecha_hasta' => ['nullable', 'date', 'after_or_equal:contrato_fecha_desde', $this->futureUnlessUnchanged($colaborador, 'contrato_fecha_hasta')],
             'codigo_qr_skap' => ['nullable', 'string', 'max:100'],
