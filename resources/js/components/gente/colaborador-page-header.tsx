@@ -3,6 +3,7 @@ import { Card } from '@/components/ui/card';
 import { ImportarColaboradoresDialog } from '@/pages/gente/colaboradores/importar-dialog';
 import { Link } from '@inertiajs/react';
 import { Download, Plus, Settings, Upload, Users } from 'lucide-react';
+import { type ReactNode } from 'react';
 
 type ColaboradorPageHeaderProps = {
     title: string;
@@ -10,10 +11,11 @@ type ColaboradorPageHeaderProps = {
     operativos: number;
     administrativos: number;
     canManage?: boolean;
+    extraActions?: ReactNode;
 };
 
 const blueActionButton =
-    'border-0 bg-gradient-to-r from-blue-700 via-blue-600 to-sky-600 text-white shadow-sm hover:from-blue-800 hover:via-blue-700 hover:to-sky-700';
+    'border-0 bg-[linear-gradient(90deg,#1a3a5c_0%,#1e5f74_55%,#2a9d8f_100%)] text-white shadow-sm hover:brightness-110';
 
 export function ColaboradorPageHeader({
     title,
@@ -21,12 +23,13 @@ export function ColaboradorPageHeader({
     operativos,
     administrativos,
     canManage = true,
+    extraActions,
 }: ColaboradorPageHeaderProps) {
     return (
         <Card className="overflow-hidden border-slate-200/80 bg-white p-0 shadow-sm dark:border-slate-800 dark:bg-slate-950">
             <div className="flex flex-col gap-4 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
                 <div className="flex min-w-0 items-center gap-3">
-                    <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-700 to-sky-500 text-white shadow-md shadow-blue-200/60 dark:shadow-none">
+                    <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-[linear-gradient(135deg,#1a3a5c_0%,#1e5f74_55%,#2a9d8f_100%)] text-white shadow-md shadow-slate-300/60 dark:shadow-none">
                         <Users className="size-6" />
                     </div>
                     <div className="min-w-0">
@@ -43,34 +46,39 @@ export function ColaboradorPageHeader({
                     </div>
                 </div>
 
-                {canManage && (
+                {(canManage || extraActions) && (
                     <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-end">
-                        <Button asChild className={blueActionButton}>
-                            <Link href={route('gente.colaboradores.create')}>
-                                <Plus className="size-4" />
-                                Nuevo colaborador
-                            </Link>
-                        </Button>
-                        <Button asChild variant="outline" className={blueActionButton}>
-                            <Link href={route('gente.colaboradores.configuracion')}>
-                                <Settings className="size-4" />
-                                Configuración
-                            </Link>
-                        </Button>
-                        <ImportarColaboradoresDialog
-                            trigger={
-                                <Button type="button" className={blueActionButton}>
-                                    <Upload className="size-4" />
-                                    Importar Excel
+                        {extraActions}
+                        {canManage && (
+                            <>
+                                <Button asChild className={blueActionButton}>
+                                    <Link href={route('gente.colaboradores.create')}>
+                                        <Plus className="size-4" />
+                                        Nuevo colaborador
+                                    </Link>
                                 </Button>
-                            }
-                        />
-                        <Button asChild className={blueActionButton}>
-                            <a href={route('gente.colaboradores.exportar')}>
-                                <Download className="size-4" />
-                                Exportar Excel
-                            </a>
-                        </Button>
+                                <Button asChild variant="outline" className={blueActionButton}>
+                                    <Link href={route('gente.colaboradores.configuracion')}>
+                                        <Settings className="size-4" />
+                                        Configuración
+                                    </Link>
+                                </Button>
+                                <ImportarColaboradoresDialog
+                                    trigger={
+                                        <Button type="button" className={blueActionButton}>
+                                            <Upload className="size-4" />
+                                            Importar Excel
+                                        </Button>
+                                    }
+                                />
+                                <Button asChild className={blueActionButton}>
+                                    <a href={route('gente.colaboradores.exportar')}>
+                                        <Download className="size-4" />
+                                        Exportar Excel
+                                    </a>
+                                </Button>
+                            </>
+                        )}
                     </div>
                 )}
             </div>

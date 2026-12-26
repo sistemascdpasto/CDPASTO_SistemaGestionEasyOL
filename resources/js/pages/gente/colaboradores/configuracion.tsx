@@ -44,6 +44,9 @@ const catalogDefinitions: Array<{ category: string; title: string }> = [
     { category: 'centro_trabajo', title: 'Centro de trabajo' },
 ];
 
+const paletteActionButton =
+    'border-0 bg-[linear-gradient(90deg,#1a3a5c_0%,#1e5f74_55%,#2a9d8f_100%)] text-white shadow-sm hover:brightness-110';
+
 function CatalogCard({ category, title, items }: { category: string; title: string; items: CatalogItem[] }) {
     const [open, setOpen] = useState(false);
     const [editing, setEditing] = useState<CatalogItem | null>(null);
@@ -73,7 +76,7 @@ function CatalogCard({ category, title, items }: { category: string; title: stri
                 title={title}
                 icon={List}
                 total={items.length}
-                actions={<Button type="button" size="sm" onClick={startCreate}><Plus className="size-4" />Agregar</Button>}
+                actions={<Button type="button" size="sm" className={paletteActionButton} onClick={startCreate}><Plus className="size-4" />Agregar</Button>}
             >
                 <Table>
                     <TableHeader><TableRow><TableHead>Nombre</TableHead><TableHead>Estado</TableHead><TableHead className="text-right">Acciones</TableHead></TableRow></TableHeader>
@@ -184,16 +187,16 @@ export default function ConfiguracionOrganizacional({ centros, catalogos, perfil
                 />
 
                 <div className="grid grid-cols-1 gap-4">
-                    <ReusableDataTable title="Centro" icon={Building2} total={activeCenter ? 1 : 0} actions={activeCenter ? <Button type="button" size="sm" variant="outline" onClick={() => { centerForm.setData({ nombre: activeCenter.nombre, activo: true }); setCenterOpen(true); }}><Pencil className="size-4" />Editar</Button> : undefined}>
+                    <ReusableDataTable title="Centro" icon={Building2} total={activeCenter ? 1 : 0} actions={activeCenter ? <Button type="button" size="sm" className={paletteActionButton} onClick={() => { centerForm.setData({ nombre: activeCenter.nombre, activo: true }); setCenterOpen(true); }}><Pencil className="size-4" />Editar</Button> : undefined}>
                             {activeCenter ? <Table><TableHeader><TableRow><TableHead>Nombre</TableHead><TableHead>Estado</TableHead></TableRow></TableHeader><TableBody><TableRow><TableCell className="font-medium">{activeCenter.nombre}</TableCell><TableCell><span className="font-normal text-slate-700 dark:text-slate-300">Activo</span></TableCell></TableRow></TableBody></Table> : <p className="text-sm text-muted-foreground">No hay centro configurado.</p>}
                             <Dialog open={centerOpen} onOpenChange={setCenterOpen}><DialogContent><DialogHeader><DialogTitle>Editar centro único</DialogTitle></DialogHeader><div className="grid gap-2"><Label>Nombre</Label><Input value={centerForm.data.nombre} onChange={(event) => centerForm.setData('nombre', event.target.value)} /></div><DialogFooter><Button type="button" variant="outline" onClick={() => setCenterOpen(false)}>Cancelar</Button><Button type="button" onClick={saveCenter}>Guardar</Button></DialogFooter></DialogContent></Dialog>
                     </ReusableDataTable>
 
-                    <ReusableDataTable title="Área / Dependencia" icon={Layers3} total={areas.length} actions={<Button type="button" size="sm" onClick={() => openArea()} disabled={!activeCenter}><Plus className="size-4" />Agregar</Button>}>
+                    <ReusableDataTable title="Área / Dependencia" icon={Layers3} total={areas.length} actions={<Button type="button" size="sm" className={paletteActionButton} onClick={() => openArea()} disabled={!activeCenter}><Plus className="size-4" />Agregar</Button>}>
                         <Table><TableHeader><TableRow><TableHead>Área</TableHead><TableHead>Centro</TableHead><TableHead>Estado</TableHead><TableHead /></TableRow></TableHeader><TableBody>{areas.map((area) => <TableRow key={area.id}><TableCell className="font-medium">{area.nombre}</TableCell><TableCell>{activeCenter?.nombre}</TableCell><TableCell><span className={area.activo ? 'font-normal text-slate-700 dark:text-slate-300' : 'font-normal text-red-600'}>{area.activo ? 'Activo' : 'Inactivo'}</span></TableCell><TableCell className="text-right"><Button type="button" variant="ghost" size="icon" onClick={() => openArea(area)}><Pencil className="size-4" /></Button><Button type="button" variant="ghost" size="icon" onClick={() => { if (window.confirm(`¿Eliminar el área "${area.nombre}"?`)) router.delete(route('gente.colaboradores.configuracion.areas.destroy', area.id)); }}><Trash2 className="size-4 text-red-600" /></Button></TableCell></TableRow>)}</TableBody></Table>
                     </ReusableDataTable>
 
-                    <ReusableDataTable title="Cargos" icon={Briefcase} total={allPositions.length} actions={<Button type="button" size="sm" onClick={() => openPosition()} disabled={areas.length === 0}><Plus className="size-4" />Agregar</Button>}>
+                    <ReusableDataTable title="Cargos" icon={Briefcase} total={allPositions.length} actions={<Button type="button" size="sm" className={paletteActionButton} onClick={() => openPosition()} disabled={areas.length === 0}><Plus className="size-4" />Agregar</Button>}>
                         <Table><TableHeader><TableRow><TableHead>Cargo</TableHead><TableHead>Área</TableHead><TableHead>Centro</TableHead><TableHead /></TableRow></TableHeader><TableBody>{allPositions.map((position) => { const area = areas.find((item) => item.id === position.area_id); return <TableRow key={position.id}><TableCell className="font-medium">{position.nombre}</TableCell><TableCell>{area?.nombre ?? '—'}</TableCell><TableCell>{activeCenter?.nombre}</TableCell><TableCell className="text-right"><Button type="button" variant="ghost" size="icon" onClick={() => openPosition(position)}><Pencil className="size-4" /></Button><Button type="button" variant="ghost" size="icon" onClick={() => { if (window.confirm(`¿Eliminar el cargo "${position.nombre}"?`)) router.delete(route('gente.colaboradores.configuracion.cargos.destroy', position.id)); }}><Trash2 className="size-4 text-red-600" /></Button></TableCell></TableRow>; })}</TableBody></Table>
                     </ReusableDataTable>
                 </div>
@@ -202,7 +205,41 @@ export default function ConfiguracionOrganizacional({ centros, catalogos, perfil
                     {catalogDefinitions.map((definition) => <CatalogCard key={definition.category} category={definition.category} title={definition.title} items={catalogos.filter((item) => item.categoria === definition.category)} />)}
                 </div>
 
-                <ReusableDataTable title="Perfil de cargo" icon={UserCog} total={perfilesCargo.length} actions={<Button type="button" size="sm" onClick={() => openProfile()} disabled={allPositions.length === 0}><Plus className="size-4" />Agregar perfil</Button>}>
+                <ReusableDataTable
+                    title="Perfil de cargo"
+                    icon={UserCog}
+                    total={perfilesCargo.length}
+                    actions={<Button type="button" size="sm" className={paletteActionButton} onClick={() => openProfile()} disabled={allPositions.length === 0}><Plus className="size-4" />Agregar perfil</Button>}
+                >
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Perfil</TableHead>
+                                <TableHead>Cargo</TableHead>
+                                <TableHead>Funciones</TableHead>
+                                <TableHead>Estado</TableHead>
+                                <TableHead />
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {perfilesCargo.map((profile) => (
+                                <TableRow key={profile.id}>
+                                    <TableCell className="font-medium">{profile.nombre}</TableCell>
+                                    <TableCell>{profile.cargo?.nombre ?? '—'}</TableCell>
+                                    <TableCell>{profile.funciones.length}</TableCell>
+                                    <TableCell>
+                                        <span className={profile.activo ? 'font-normal text-slate-700 dark:text-slate-300' : 'font-normal text-red-600'}>
+                                            {profile.activo ? 'Activo' : 'Inactivo'}
+                                        </span>
+                                    </TableCell>
+                                    <TableCell className="text-right">
+                                        <Button type="button" variant="ghost" size="icon" onClick={() => openProfile(profile)}><Pencil className="size-4" /></Button>
+                                        <Button type="button" variant="ghost" size="icon" onClick={() => { if (window.confirm(`¿Eliminar el perfil "${profile.nombre}"?`)) router.delete(route('gente.colaboradores.configuracion.perfiles.destroy', profile.id)); }}><Trash2 className="size-4 text-red-600" /></Button>
+                                    </TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
                 </ReusableDataTable>
 
                 <Dialog open={areaOpen} onOpenChange={setAreaOpen}><DialogContent><DialogHeader><DialogTitle>{editingArea ? 'Editar área' : 'Agregar área'}</DialogTitle></DialogHeader><div className="grid gap-3"><Label>Centro</Label><Input value={activeCenter?.nombre ?? ''} disabled /><Label>Nombre del área</Label><Input value={areaForm.data.nombre} onChange={(event) => areaForm.setData('nombre', event.target.value)} /><Label>Estado</Label><Select value={areaForm.data.activo ? 'activo' : 'inactivo'} onValueChange={(value) => areaForm.setData('activo', value === 'activo')}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="activo">Activo</SelectItem><SelectItem value="inactivo">Inactivo</SelectItem></SelectContent></Select></div><DialogFooter><Button type="button" variant="outline" onClick={() => setAreaOpen(false)}>Cancelar</Button><Button type="button" onClick={saveArea}>Guardar</Button></DialogFooter></DialogContent></Dialog>

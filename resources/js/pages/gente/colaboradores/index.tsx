@@ -176,50 +176,29 @@ export default function ColaboradoresIndex({
                     operativos={resumen.area_operativa}
                     administrativos={resumen.area_administrativa}
                     canManage={canManageColaboradores}
+                    extraActions={
+                        <div className="col-span-2 flex rounded-md border border-slate-200 p-1 dark:border-slate-800">
+                            <Button
+                                type="button"
+                                className={viewMode === 'lista' ? 'border-0 bg-[linear-gradient(90deg,#1a3a5c_0%,#1e5f74_55%,#2a9d8f_100%)] text-white' : ''}
+                                variant={viewMode === 'lista' ? 'default' : 'ghost'}
+                                size="sm"
+                                onClick={() => setViewMode('lista')}
+                            >
+                                Lista
+                            </Button>
+                            <Button
+                                type="button"
+                                className={viewMode === 'fotografias' ? 'border-0 bg-[linear-gradient(90deg,#1a3a5c_0%,#1e5f74_55%,#2a9d8f_100%)] text-white' : ''}
+                                variant={viewMode === 'fotografias' ? 'default' : 'ghost'}
+                                size="sm"
+                                onClick={() => setViewMode('fotografias')}
+                            >
+                                Fotografías
+                            </Button>
+                        </div>
+                    }
                 />
-
-                <div className="flex flex-wrap items-end gap-2">
-                    <ColaboradorFilters
-                        search={search}
-                        onSearchChange={setSearch}
-                        onSubmit={submitFilters}
-                        estado={filters.estado}
-                        area={filters.area}
-                        cargo={filters.cargo}
-                        centro={filters.centro}
-                        eps={filters.eps}
-                        fechaIngresoDesde={filters.fecha_ingreso_desde}
-                        fechaIngresoHasta={filters.fecha_ingreso_hasta}
-                        vencimientoContrato={filters.vencimiento_contrato}
-                        estadoOptions={catalogos.estadoFiltroOpciones}
-                        areas={catalogos.areas}
-                        cargos={catalogos.cargos}
-                        centros={catalogos.centros}
-                        epsOptions={catalogos.epsOpciones}
-                        vencimientoOptions={catalogos.vencimientoContratoOpciones}
-                        onChange={applyFilters}
-                    />
-
-                    <div className="flex rounded-md border border-sidebar-border/70 p-1">
-                        <Button type="button" variant={viewMode === 'lista' ? 'default' : 'ghost'} size="sm" onClick={() => setViewMode('lista')}>
-                            Lista
-                        </Button>
-                        <Button
-                            type="button"
-                            variant={viewMode === 'fotografias' ? 'default' : 'ghost'}
-                            size="sm"
-                            onClick={() => setViewMode('fotografias')}
-                        >
-                            Fotografías
-                        </Button>
-                    </div>
-
-                    {borradoresCount > 0 && (
-                        <Button type="button" variant={filters.registro === 'borrador' ? 'default' : 'outline'} size="sm" onClick={toggleBorradores}>
-                            Borradores ({borradoresCount})
-                        </Button>
-                    )}
-                </div>
 
                 <ReusableDataTable
                     title="Colaboradores"
@@ -232,6 +211,35 @@ export default function ColaboradoresIndex({
                     lastPage={colaboradores.last_page}
                     onPageChange={changePage}
                     onPageSizeChange={changePageSize}
+                    toolbar={
+                        <div className="flex flex-wrap items-end gap-2">
+                            <ColaboradorFilters
+                                search={search}
+                                onSearchChange={setSearch}
+                                onSubmit={submitFilters}
+                                estado={filters.estado}
+                                area={filters.area}
+                                cargo={filters.cargo}
+                                centro={filters.centro}
+                                eps={filters.eps}
+                                fechaIngresoDesde={filters.fecha_ingreso_desde}
+                                fechaIngresoHasta={filters.fecha_ingreso_hasta}
+                                vencimientoContrato={filters.vencimiento_contrato}
+                                estadoOptions={catalogos.estadoFiltroOpciones}
+                                areas={catalogos.areas}
+                                cargos={catalogos.cargos}
+                                centros={catalogos.centros}
+                                epsOptions={catalogos.epsOpciones}
+                                vencimientoOptions={catalogos.vencimientoContratoOpciones}
+                                onChange={applyFilters}
+                            />
+                            {borradoresCount > 0 && (
+                                <Button type="button" variant={filters.registro === 'borrador' ? 'default' : 'outline'} size="sm" onClick={toggleBorradores}>
+                                    Borradores ({borradoresCount})
+                                </Button>
+                            )}
+                        </div>
+                    }
                 >
                 {viewMode === 'lista' ? (
                     <div className="rounded-lg border border-sidebar-border/70 dark:border-sidebar-border">

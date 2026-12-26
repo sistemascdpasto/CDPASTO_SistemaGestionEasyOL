@@ -17,8 +17,12 @@ type ReusableDataTableProps = {
     onPageChange?: (page: number) => void;
     onPageSizeChange?: (pageSize: number) => void;
     actions?: ReactNode;
+    toolbar?: ReactNode;
     children: ReactNode;
 };
+
+const paletteActionButton =
+    'border-0 bg-[linear-gradient(90deg,#1a3a5c_0%,#1e5f74_55%,#2a9d8f_100%)] text-white shadow-sm hover:brightness-110';
 
 export function ReusableDataTable({
     title,
@@ -32,6 +36,7 @@ export function ReusableDataTable({
     onPageChange,
     onPageSizeChange,
     actions,
+    toolbar,
     children,
 }: ReusableDataTableProps) {
     const [pageInput, setPageInput] = useState(String(currentPage));
@@ -51,7 +56,7 @@ export function ReusableDataTable({
 
     return (
         <Card className="overflow-hidden border-slate-200/80 p-0 shadow-sm dark:border-slate-800">
-            <div className="flex flex-col gap-3 border-b border-blue-700 bg-gradient-to-r from-blue-800 to-blue-600 px-4 py-3 text-white sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3 border-b border-[#1a3a5c] bg-[linear-gradient(90deg,#1a3a5c_0%,#1e5f74_55%,#2a9d8f_100%)] px-4 py-3 text-white sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-2.5">
                     <div className="flex size-9 shrink-0 items-center justify-center rounded-lg text-white">
                         <Icon className="size-5" />
@@ -79,6 +84,12 @@ export function ReusableDataTable({
                 </div>
             </div>
 
+            {toolbar && (
+                <div className="border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+                    {toolbar}
+                </div>
+            )}
+
             <div className="[&_thead]:bg-blue-50 [&_thead_th]:border-b [&_thead_th]:border-blue-100 [&_thead_th]:font-bold [&_thead_th]:text-slate-950 dark:[&_thead]:bg-blue-950/30 dark:[&_thead_th]:border-blue-900/50 dark:[&_thead_th]:text-slate-100">
                 {children}
             </div>
@@ -89,7 +100,7 @@ export function ReusableDataTable({
                 </p>
                 {lastPage > 1 && (
                     <div className="flex flex-wrap items-center gap-2">
-                        <Button type="button" variant="outline" size="icon" disabled={currentPage <= 1} onClick={() => goToPage(currentPage - 1)}>
+                        <Button type="button" size="icon" disabled={currentPage <= 1} className={paletteActionButton} onClick={() => goToPage(currentPage - 1)}>
                             <ChevronLeft className="size-4" />
                         </Button>
                         <span className="text-xs text-slate-500 dark:text-slate-400">Página</span>
@@ -109,7 +120,7 @@ export function ReusableDataTable({
                             }}
                         />
                         <span className="text-xs text-slate-500 dark:text-slate-400">de {lastPage}</span>
-                        <Button type="button" variant="outline" size="icon" disabled={currentPage >= lastPage} onClick={() => goToPage(currentPage + 1)}>
+                        <Button type="button" size="icon" disabled={currentPage >= lastPage} className={paletteActionButton} onClick={() => goToPage(currentPage + 1)}>
                             <ChevronRight className="size-4" />
                         </Button>
                     </div>

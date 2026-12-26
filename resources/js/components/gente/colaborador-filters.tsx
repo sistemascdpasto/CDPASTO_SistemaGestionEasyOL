@@ -29,6 +29,8 @@ type ColaboradorFiltersProps = {
 };
 
 const TODOS = 'todos';
+const paletteActionButton =
+    'border-0 bg-[linear-gradient(90deg,#1a3a5c_0%,#1e5f74_55%,#2a9d8f_100%)] text-white shadow-sm hover:brightness-110';
 
 export function ColaboradorFilters({
     search,
@@ -54,7 +56,7 @@ export function ColaboradorFilters({
         <div className="flex flex-wrap items-end gap-2">
             <form onSubmit={onSubmit} className="flex max-w-sm items-center gap-2">
                 <Input value={search} onChange={(event) => onSearchChange(event.target.value)} placeholder="Identificación, nombres o apellidos..." />
-                <Button type="submit" variant="secondary" size="icon" aria-label="Buscar">
+                <Button type="submit" size="icon" className={paletteActionButton} aria-label="Buscar">
                     <Search className="size-4" />
                 </Button>
             </form>
