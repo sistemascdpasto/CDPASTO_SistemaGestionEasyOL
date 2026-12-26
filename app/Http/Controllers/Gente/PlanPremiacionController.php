@@ -160,11 +160,7 @@ class PlanPremiacionController extends Controller
             ->whereYear('fecha', $anio)
             ->get();
 
-<<<<<<< HEAD
         $festivosService = new FestivosColombiaService;
-
-=======
->>>>>>> d2181d5 (Agregamos a la estructura la vista configuracion para crear catalogos dinamicos dentro de centros areas y cragos  para el paso 3)
         /**
          * Lógica de calificación por día:
          *
@@ -826,7 +822,6 @@ class PlanPremiacionController extends Controller
         $ausentismosRaw = DB::table('ausentismos')
             ->whereMonth('fecha', $mes)->whereYear('fecha', $anio)->get();
 
-<<<<<<< HEAD
         $festivosService = new FestivosColombiaService;
         $calcAusentismo = function ($row) use ($festivosService, $normStr): float {
             $vacios = ['', '00:00', '00:00:00', '0', '--:--'];
@@ -844,15 +839,6 @@ class PlanPremiacionController extends Controller
                     }
                 } catch (\Throwable) {
                 }
-=======
-        $calcAusentismo = function ($row) use ($normStr): float {
-            $vacios = ['','00:00','00:00:00','0','--:--'];
-            if (!in_array(trim((string)($row->entro_1??'')), $vacios, true)) return 100.0;
-            if (!in_array(trim((string)($row->entro_2??'')), $vacios, true)) return 100.0;
-            $fechaStr = trim((string)($row->fecha??''));
-            if ($fechaStr !== '') {
-                try { if (Carbon::parse($fechaStr)->dayOfWeek === Carbon::SUNDAY) return 100.0; } catch (\Throwable) {}
->>>>>>> d2181d5 (Agregamos a la estructura la vista configuracion para crear catalogos dinamicos dentro de centros areas y cragos  para el paso 3)
             }
             $p = $normStr((string) ($row->permiso ?? ''));
             foreach (['INCAPACIDAD', 'REMUNERADA', 'NOREMUNERADA'] as $t) {
