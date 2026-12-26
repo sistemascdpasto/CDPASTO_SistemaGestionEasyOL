@@ -169,7 +169,7 @@ export default function ConfiguracionOrganizacional({ centros, catalogos, perfil
             <div className="flex flex-1 flex-col gap-6 p-4">
                 <HeadingSmall title="Configuración" description="Administra los catálogos y la estructura organizacional de los colaboradores." />
 
-                <div className="grid gap-4 xl:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4">
                     <Card>
                         <CardHeader className="flex-row items-center justify-between"><CardTitle className="flex items-center gap-2 text-base"><Building2 className="size-4" />Centro</CardTitle>{activeCenter && <Button type="button" size="sm" variant="outline" onClick={() => { centerForm.setData({ nombre: activeCenter.nombre, activo: true }); setCenterOpen(true); }}><Pencil className="size-4" />Editar</Button>}</CardHeader>
                         <CardContent>
@@ -189,7 +189,7 @@ export default function ConfiguracionOrganizacional({ centros, catalogos, perfil
                     </Card>
                 </div>
 
-                <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+                <div className="grid grid-cols-1 gap-4">
                     {catalogDefinitions.map((definition) => <CatalogCard key={definition.category} category={definition.category} title={definition.title} items={catalogos.filter((item) => item.categoria === definition.category)} />)}
                 </div>
 
