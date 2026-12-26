@@ -25,8 +25,12 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Inertia;
 use Inertia\Response;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ColaboradorController extends Controller
 {
@@ -43,12 +47,12 @@ class ColaboradorController extends Controller
         $area = $request->string('area')->trim()->toString();
         $cargo = $request->string('cargo')->trim()->toString();
         $centro = $request->string('centro')->trim()->toString();
-        $tipoContrato = $request->string('tipo_contrato')->trim()->toString();
         $eps = $request->string('eps')->trim()->toString();
-        $arl = $request->string('arl')->trim()->toString();
         $fechaIngresoDesde = $request->string('fecha_ingreso_desde')->trim()->toString();
         $fechaIngresoHasta = $request->string('fecha_ingreso_hasta')->trim()->toString();
         $vencimientoContrato = $request->string('vencimiento_contrato')->trim()->toString();
+        $perPage = $request->integer('per_page', 10);
+        $perPage = in_array($perPage, [10, 50, 100, 200], true) ? $perPage : 10;
 
         // Mismo umbral que la alerta de HU03, para que "próximos a vencer"
         // signifique lo mismo en la alerta y en este filtro.
@@ -78,9 +82,7 @@ class ColaboradorController extends Controller
             ->when($area !== '', fn ($query) => $query->where('area', $area))
             ->when($cargo !== '', fn ($query) => $query->where('cargo', $cargo))
             ->when($centro !== '', fn ($query) => $query->where('centro', $centro))
-            ->when($tipoContrato !== '', fn ($query) => $query->where('tipo_contrato', $tipoContrato))
             ->when($eps !== '', fn ($query) => $query->where('eps', $eps))
-            ->when($arl !== '', fn ($query) => $query->where('arl', $arl))
             ->when($fechaIngresoDesde !== '', fn ($query) => $query->whereDate('fecha_ingreso_empresa', '>=', $fechaIngresoDesde))
             ->when($fechaIngresoHasta !== '', fn ($query) => $query->whereDate('fecha_ingreso_empresa', '<=', $fechaIngresoHasta))
             ->when($vencimientoContrato === 'vencidos', fn ($query) => $query->whereNotNull('contrato_fecha_hasta')->where('contrato_fecha_hasta', '<', now()))
@@ -89,7 +91,7 @@ class ColaboradorController extends Controller
                 $query->whereNull('contrato_fecha_hasta')->orWhere('contrato_fecha_hasta', '>', $limiteProximoVencer);
             }))
             ->orderBy('nombres')
-            ->paginate(15)
+            ->paginate($perPage)
             ->withQueryString();
 
         // Resumen global (siempre sobre todos los registros, sin filtros activos)
@@ -122,12 +124,11 @@ class ColaboradorController extends Controller
                 'area' => $area,
                 'cargo' => $cargo,
                 'centro' => $centro,
-                'tipo_contrato' => $tipoContrato,
                 'eps' => $eps,
-                'arl' => $arl,
                 'fecha_ingreso_desde' => $fechaIngresoDesde,
                 'fecha_ingreso_hasta' => $fechaIngresoHasta,
                 'vencimiento_contrato' => $vencimientoContrato,
+                'per_page' => (string) $perPage,
             ],
             'borradoresCount' => $resumen['borradores'],
             'catalogos' => $this->catalogos(),
@@ -393,6 +394,66 @@ class ColaboradorController extends Controller
         $colaborador->user?->update(['is_active' => $colaborador->is_active]);
 
         return back()->with('status', $colaborador->is_active ? 'Colaborador activado.' : 'Colaborador desactivado.');
+    }
+
+    public function exportar(): StreamedResponse
+    {
+        $columnas = Schema::getColumnListing('colaboradores');
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+
+        $encabezados = array_map(fn (string $columna) => str($columna)->replace('_', ' ')->headline()->toString(), $columnas);
+        $encabezados[] = 'Cantidad de documentos';
+        $encabezados[] = 'Documentos';
+
+        foreach ($encabezados as $indice => $encabezado) {
+            $sheet->setCellValueByColumnAndRow($indice + 1, 1, $encabezado);
+        }
+
+        $fila = 2;
+        Colaborador::query()
+            ->with('documentos:id,colaborador_id,campo,path,fecha_documento')
+            ->orderBy('nombres')
+            ->chunkById(500, function ($colaboradores) use (&$fila, $sheet, $columnas) {
+                foreach ($colaboradores as $colaborador) {
+                    foreach ($columnas as $indice => $columna) {
+                        $valor = $colaborador->getAttribute($columna);
+                        if ($valor instanceof \DateTimeInterface) {
+                            $valor = $valor->format('Y-m-d');
+                        } elseif (is_bool($valor)) {
+                            $valor = $valor ? 'Sí' : 'No';
+                        } elseif (is_array($valor) || is_object($valor)) {
+                            $valor = json_encode($valor, JSON_UNESCAPED_UNICODE);
+                        }
+                        $valor = is_string($valor) && str_starts_with($valor, '=') ? "'".$valor : $valor;
+                        $sheet->setCellValueByColumnAndRow($indice + 1, $fila, $valor);
+                    }
+
+                    $documentos = $colaborador->documentos;
+                    $sheet->setCellValueByColumnAndRow(count($columnas) + 1, $fila, $documentos->count());
+                    $sheet->setCellValueByColumnAndRow(
+                        count($columnas) + 2,
+                        $fila,
+                        $documentos->map(fn ($documento) => trim(($documento->campo ? $documento->campo.': ' : '').($documento->path ?? '')))->implode(' | ')
+                    );
+                    $fila++;
+                }
+            });
+
+        $sheet->freezePane('A2');
+        $sheet->setAutoFilter($sheet->calculateWorksheetDimension());
+        foreach (range('A', $sheet->getHighestColumn()) as $columnaLetra) {
+            $sheet->getColumnDimension($columnaLetra)->setWidth(18);
+        }
+        $sheet->getStyle('A1:'.$sheet->getHighestColumn().'1')->getFont()->setBold(true);
+
+        $nombreArchivo = 'colaboradores_'.now()->format('Y-m-d_His').'.xlsx';
+
+        return response()->streamDownload(function () use ($spreadsheet) {
+            (new Xlsx($spreadsheet))->save('php://output');
+        }, $nombreArchivo, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
     }
 
     /**

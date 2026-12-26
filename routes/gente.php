@@ -21,6 +21,8 @@ Route::middleware(['auth', 'active', 'role:Administrador|Gente', 'submodule.acce
     ->prefix('modules/gente')
     ->name('gente.')
     ->group(function () {
+        Route::get('colaboradores/exportar', [ColaboradorController::class, 'exportar'])
+            ->name('colaboradores.exportar');
         Route::get('colaboradores/configuracion', [OrganizationalStructureController::class, 'index'])
             ->name('colaboradores.configuracion');
         Route::post('colaboradores/configuracion/centros', [OrganizationalStructureController::class, 'storeCenter'])

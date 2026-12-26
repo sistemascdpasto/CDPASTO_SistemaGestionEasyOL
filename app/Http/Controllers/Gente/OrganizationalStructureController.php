@@ -33,6 +33,10 @@ class OrganizationalStructureController extends Controller
             'centros' => $centros,
             'catalogos' => $catalogos,
             'perfilesCargo' => $perfiles,
+            'resumen' => [
+                'area_operativa' => Colaborador::completos()->where('area', 'Operativa')->count(),
+                'area_administrativa' => Colaborador::completos()->where('area', 'Administrativa')->count(),
+            ],
         ]);
     }
 
