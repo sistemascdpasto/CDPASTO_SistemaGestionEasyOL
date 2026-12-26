@@ -69,9 +69,9 @@ export function ReusableDataTable({
                 <div className="flex flex-wrap items-center gap-2">
                     {actions}
                     <div className="flex items-center gap-2">
-                        <span className="text-xs text-slate-500 dark:text-slate-400">Mostrar</span>
+                        <span className="text-xs font-normal text-white">Mostrar</span>
                         <Select value={String(pageSize)} onValueChange={(value) => onPageSizeChange?.(Number(value))}>
-                            <SelectTrigger className="h-9 w-[92px]">
+                            <SelectTrigger className="h-9 w-[92px] bg-white font-bold text-slate-950">
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>

@@ -2,6 +2,7 @@ import { IconActionButton } from '@/components/icon-action-button';
 import { SafeImage } from '@/components/safe-image';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -180,33 +181,34 @@ export default function ColaboradoresIndex({
                     canManage={canManageColaboradores}
                     viewMode={viewMode}
                     onViewModeChange={setViewMode}
-                    toolbar={
-                        <div className="flex flex-wrap items-end gap-2">
-                            <ColaboradorFilters
-                                search={search}
-                                onSearchChange={setSearch}
-                                onSubmit={submitFilters}
-                                estado={filters.estado}
-                                area={filters.area}
-                                cargo={filters.cargo}
-                                licenciaVencida={filters.licencia_vencida}
-                                fechaIngresoDesde={filters.fecha_ingreso_desde}
-                                fechaIngresoHasta={filters.fecha_ingreso_hasta}
-                                vencimientoContrato={filters.vencimiento_contrato}
-                                estadoOptions={catalogos.estadoFiltroOpciones}
-                                areas={catalogos.areas}
-                                cargos={catalogos.cargos}
-                                vencimientoOptions={catalogos.vencimientoContratoOpciones}
-                                onChange={applyFilters}
-                            />
-                            {borradoresCount > 0 && (
-                                <Button type="button" variant={filters.registro === 'borrador' ? 'default' : 'outline'} size="sm" onClick={toggleBorradores}>
-                                    Borradores ({borradoresCount})
-                                </Button>
-                            )}
-                        </div>
-                    }
                 />
+
+                <Card className="border-slate-200/80 p-4 shadow-none dark:border-slate-800">
+                    <div className="flex flex-wrap items-end gap-2">
+                        <ColaboradorFilters
+                            search={search}
+                            onSearchChange={setSearch}
+                            onSubmit={submitFilters}
+                            estado={filters.estado}
+                            area={filters.area}
+                            cargo={filters.cargo}
+                            licenciaVencida={filters.licencia_vencida}
+                            fechaIngresoDesde={filters.fecha_ingreso_desde}
+                            fechaIngresoHasta={filters.fecha_ingreso_hasta}
+                            vencimientoContrato={filters.vencimiento_contrato}
+                            estadoOptions={catalogos.estadoFiltroOpciones}
+                            areas={catalogos.areas}
+                            cargos={catalogos.cargos}
+                            vencimientoOptions={catalogos.vencimientoContratoOpciones}
+                            onChange={applyFilters}
+                        />
+                        {borradoresCount > 0 && (
+                            <Button type="button" variant={filters.registro === 'borrador' ? 'default' : 'outline'} size="sm" onClick={toggleBorradores}>
+                                Borradores ({borradoresCount})
+                            </Button>
+                        )}
+                    </div>
+                </Card>
 
                 <ReusableDataTable
                     title="Colaboradores"

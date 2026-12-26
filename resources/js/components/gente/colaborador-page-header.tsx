@@ -3,7 +3,6 @@ import { Card } from '@/components/ui/card';
 import { ImportarColaboradoresDialog } from '@/pages/gente/colaboradores/importar-dialog';
 import { Link } from '@inertiajs/react';
 import { Download, Grid2X2, List, Plus, Settings, Upload, Users } from 'lucide-react';
-import { type ReactNode } from 'react';
 
 type ColaboradorPageHeaderProps = {
     title: string;
@@ -16,7 +15,6 @@ type ColaboradorPageHeaderProps = {
     inactivos?: number;
     viewMode?: 'lista' | 'fotografias';
     onViewModeChange?: (mode: 'lista' | 'fotografias') => void;
-    toolbar?: ReactNode;
 };
 
 const outlineActionButton =
@@ -35,7 +33,6 @@ export function ColaboradorPageHeader({
     inactivos,
     viewMode,
     onViewModeChange,
-    toolbar,
 }: ColaboradorPageHeaderProps) {
     return (
         <Card className="overflow-hidden border-slate-200/80 bg-white p-0 shadow-none dark:border-slate-800 dark:bg-slate-950">
@@ -49,12 +46,6 @@ export function ColaboradorPageHeader({
                         {description && <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{description}</p>}
                     </div>
                 </div>
-
-                {toolbar && (
-                    <div className="border-t border-slate-200 px-5 py-3 dark:border-slate-800">
-                        {toolbar}
-                    </div>
-                )}
 
                 {canManage && (
                     <div className="flex flex-wrap items-center gap-2 lg:justify-end">
